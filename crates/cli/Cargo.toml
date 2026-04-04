@@ -1,0 +1,20 @@
+[package]
+name = "chessnutz-cli"
+description = "CLI test harness for chessnutz commentary pipeline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "chessnutz"
+path = "src/main.rs"
+
+[dependencies]
+chessnutz-core = { path = "../core" }
+chessnutz-engine = { path = "../engine" }
+chessnutz-commentary = { path = "../commentary" }
+chessnutz-opening-book = { path = "../opening-book" }
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+anyhow.workspace = true

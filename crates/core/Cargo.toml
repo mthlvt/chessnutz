@@ -1,0 +1,12 @@
+[package]
+name = "chessnutz-core"
+description = "Chess logic, position tracking, FEN/PGN, game state"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+shakmaty.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true

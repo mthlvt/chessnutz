@@ -1,0 +1,72 @@
+# Rust
+/target
+**/*.rs.bk
+*.pdb
+Cargo.lock
+
+# Swift / Xcode
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.hmap
+*.modulemap
+Pods/
+
+# Node / Chrome extension
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Secrets & credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.keystore
+*.jks
+credentials.json
+secrets.toml
+*.secret
+
+# Claude Code
+.claude/
+
+# IDE
+*.swp
+*.swo
+.DS_Store
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# OS
+Thumbs.db
+*.tmp
+*.temp
+*~
+
+# WASM build artifacts
+*.wasm.map
+
+# CoreML models (large, should be fetched not committed)
+*.mlmodelc/
+*.mlpackage/
+
+# Voice samples (large binary files)
+data/voices/**/*.wav
+data/voices/**/*.mp3
+!data/voices/**/manifest.toml

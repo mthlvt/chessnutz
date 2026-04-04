@@ -1,0 +1,11 @@
+[package]
+name = "chessnutz-opening-book"
+description = "ECO opening database (trie-based lookup)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chessnutz-core = { path = "../core" }
+serde.workspace = true
+tracing.workspace = true
