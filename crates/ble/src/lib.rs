@@ -1,1 +1,3 @@
-// Chessnut BLE protocol + move debouncer — implementation in Phase 3
+pub mod debouncer;
+
+pub use debouncer::{BoardEvent, DebouncerConfig, DebouncerState, MoveDebouncer};

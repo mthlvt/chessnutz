@@ -1,1 +1,3 @@
-// Lichess + Chess.com streaming API clients — implementation in Phase 3
+pub mod lichess;
+
+pub use lichess::{LichessClient, LichessConfig, LichessEvent};
