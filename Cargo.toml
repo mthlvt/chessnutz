@@ -39,3 +39,10 @@ anyhow = "1"
 
 # Random (for template selection)
 rand = "0.9"
+
+# TTS
+pocket-tts = "0.6"
+
+# Audio
+hound = "3.5"
+rodio = "0.20"
