@@ -112,7 +112,7 @@ struct BoardConnectionView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("Power on your Chessnut board", systemImage: "power")
-                        Label("Make sure Bluetooth is enabled", systemImage: "bluetooth")
+                        Label("Make sure Bluetooth is enabled", systemImage: "dot.radiowaves.left.and.right")
                         Label("Keep the board within range", systemImage: "wave.3.right")
                         Label("Tap Scan to search", systemImage: "magnifyingglass")
                     }
@@ -137,8 +137,8 @@ struct BoardConnectionView: View {
         case .connected: return "antenna.radiowaves.left.and.right.circle.fill"
         case .scanning: return "antenna.radiowaves.left.and.right"
         case .connecting: return "arrow.triangle.2.circlepath"
-        case .poweredOn: return "bluetooth"
-        case .poweredOff: return "bluetooth.slash"
+        case .poweredOn: return "dot.radiowaves.right"
+        case .poweredOff: return "dot.radiowaves.right"
         case .unauthorized: return "lock.circle"
         case .unsupported: return "xmark.circle"
         case .unknown: return "questionmark.circle"
