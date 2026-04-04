@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var viewModel = GameViewModel()
+    @State private var showBoardConnection = false
 
     var body: some View {
         NavigationStack {
@@ -26,11 +27,22 @@ struct ContentView: View {
             .navigationTitle("Chessnutz")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: { showBoardConnection = true }) {
+                        Image(systemName: viewModel.bleManager.isConnected
+                              ? "antenna.radiowaves.left.and.right.circle.fill"
+                              : "antenna.radiowaves.left.and.right.circle")
+                        .foregroundStyle(viewModel.bleManager.isConnected ? .green : .primary)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: { viewModel.boardFlipped.toggle() }) {
                         Image(systemName: "arrow.up.arrow.down")
                     }
                 }
+            }
+            .sheet(isPresented: $showBoardConnection) {
+                BoardConnectionView(bleManager: viewModel.bleManager)
             }
         }
     }
@@ -131,8 +143,19 @@ struct ControlBar: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            // Voice pack picker
+            // Input mode + voice pack
             HStack {
+                // Input mode
+                Picker("Input", selection: $viewModel.inputMode) {
+                    ForEach(GameViewModel.InputMode.allCases, id: \.self) { mode in
+                        Text(mode.rawValue).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 130)
+
+                Spacer()
+
                 Text("Voice:")
                     .font(.caption)
                     .foregroundStyle(.secondary)

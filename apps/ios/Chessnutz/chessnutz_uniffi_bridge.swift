@@ -510,6 +510,232 @@ fileprivate struct FfiConverterString: FfiConverter {
     }
 }
 
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterData: FfiConverterRustBuffer {
+    typealias SwiftType = Data
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Data {
+        let len: Int32 = try readInt(&buf)
+        return Data(try readBytes(&buf, count: Int(len)))
+    }
+
+    public static func write(_ value: Data, into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        writeBytes(&buf, value)
+    }
+}
+
+
+
+
+/**
+ * Processes raw BLE board data and detects moves.
+ * Manages board state diffing and debouncing.
+ */
+public protocol BleBridgeProtocol: AnyObject, Sendable {
+    
+    /**
+     * Build LED command to highlight squares (e.g., last move).
+     */
+    func buildLedCommand(squares: Data)  -> Data
+    
+    /**
+     * Feed raw BLE notification bytes (38 bytes).
+     * Returns a confirmed move if the debouncer determines one occurred.
+     */
+    func feedBleData(data: Data)  -> BleMove?
+    
+    /**
+     * Check if the current board is in the starting position.
+     */
+    func isStartingPosition()  -> Bool
+    
+    /**
+     * Poll the debouncer without new data (call periodically ~20ms).
+     * Returns a confirmed move if stability timer elapsed.
+     */
+    func poll()  -> BleMove?
+    
+    /**
+     * Reset the bridge state.
+     */
+    func reset() 
+    
+}
+/**
+ * Processes raw BLE board data and detects moves.
+ * Manages board state diffing and debouncing.
+ */
+open class BleBridge: BleBridgeProtocol, @unchecked Sendable {
+    fileprivate let pointer: UnsafeMutableRawPointer!
+
+    /// Used to instantiate a [FFIObject] without an actual pointer, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoPointer {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromRawPointer pointer: UnsafeMutableRawPointer) {
+        self.pointer = pointer
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noPointer: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing [Pointer] the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noPointer: NoPointer) {
+        self.pointer = nil
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiClonePointer() -> UnsafeMutableRawPointer {
+        return try! rustCall { uniffi_chessnutz_uniffi_bridge_fn_clone_blebridge(self.pointer, $0) }
+    }
+public convenience init() {
+    let pointer =
+        try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_constructor_blebridge_new($0
+    )
+}
+    self.init(unsafeFromRawPointer: pointer)
+}
+
+    deinit {
+        guard let pointer = pointer else {
+            return
+        }
+
+        try! rustCall { uniffi_chessnutz_uniffi_bridge_fn_free_blebridge(pointer, $0) }
+    }
+
+    
+
+    
+    /**
+     * Build LED command to highlight squares (e.g., last move).
+     */
+open func buildLedCommand(squares: Data) -> Data  {
+    return try!  FfiConverterData.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_build_led_command(self.uniffiClonePointer(),
+        FfiConverterData.lower(squares),$0
+    )
+})
+}
+    
+    /**
+     * Feed raw BLE notification bytes (38 bytes).
+     * Returns a confirmed move if the debouncer determines one occurred.
+     */
+open func feedBleData(data: Data) -> BleMove?  {
+    return try!  FfiConverterOptionTypeBleMove.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_feed_ble_data(self.uniffiClonePointer(),
+        FfiConverterData.lower(data),$0
+    )
+})
+}
+    
+    /**
+     * Check if the current board is in the starting position.
+     */
+open func isStartingPosition() -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_is_starting_position(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * Poll the debouncer without new data (call periodically ~20ms).
+     * Returns a confirmed move if stability timer elapsed.
+     */
+open func poll() -> BleMove?  {
+    return try!  FfiConverterOptionTypeBleMove.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_poll(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * Reset the bridge state.
+     */
+open func reset()  {try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_reset(self.uniffiClonePointer(),$0
+    )
+}
+}
+    
+
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBleBridge: FfiConverter {
+
+    typealias FfiType = UnsafeMutableRawPointer
+    typealias SwiftType = BleBridge
+
+    public static func lift(_ pointer: UnsafeMutableRawPointer) throws -> BleBridge {
+        return BleBridge(unsafeFromRawPointer: pointer)
+    }
+
+    public static func lower(_ value: BleBridge) -> UnsafeMutableRawPointer {
+        return value.uniffiClonePointer()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BleBridge {
+        let v: UInt64 = try readInt(&buf)
+        // The Rust code won't compile if a pointer won't fit in a UInt64.
+        // We have to go via `UInt` because that's the thing that's the size of a pointer.
+        let ptr = UnsafeMutableRawPointer(bitPattern: UInt(truncatingIfNeeded: v))
+        if (ptr == nil) {
+            throw UniffiInternalError.unexpectedNullPointer
+        }
+        return try lift(ptr!)
+    }
+
+    public static func write(_ value: BleBridge, into buf: inout [UInt8]) {
+        // This fiddling is because `Int` is the thing that's the same size as a pointer.
+        // The Rust code won't compile if a pointer won't fit in a `UInt64`.
+        writeInt(&buf, UInt64(bitPattern: Int64(Int(bitPattern: lower(value)))))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBleBridge_lift(_ pointer: UnsafeMutableRawPointer) throws -> BleBridge {
+    return try FfiConverterTypeBleBridge.lift(pointer)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBleBridge_lower(_ value: BleBridge) -> UnsafeMutableRawPointer {
+    return FfiConverterTypeBleBridge.lower(value)
+}
+
+
+
 
 
 
@@ -559,6 +785,11 @@ public protocol ChessnutzEngineProtocol: AnyObject, Sendable {
      * Play a move in SAN notation. Returns commentary if generated, or None for silence.
      */
     func playSan(san: String)  -> CommentaryResult?
+    
+    /**
+     * Play a move in UCI notation (e.g., "e2e4"). Returns commentary if generated.
+     */
+    func playUci(uci: String)  -> CommentaryResult?
     
     /**
      * Get current ply count.
@@ -733,6 +964,17 @@ open func playSan(san: String) -> CommentaryResult?  {
 }
     
     /**
+     * Play a move in UCI notation (e.g., "e2e4"). Returns commentary if generated.
+     */
+open func playUci(uci: String) -> CommentaryResult?  {
+    return try!  FfiConverterOptionTypeCommentaryResult.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_chessnutzengine_play_uci(self.uniffiClonePointer(),
+        FfiConverterString.lower(uci),$0
+    )
+})
+}
+    
+    /**
      * Get current ply count.
      */
 open func ply() -> UInt32  {
@@ -825,6 +1067,105 @@ public func FfiConverterTypeChessnutzEngine_lower(_ value: ChessnutzEngine) -> U
 }
 
 
+
+
+/**
+ * A detected move from the BLE board, FFI-safe
+ */
+public struct BleMove {
+    /**
+     * Source square index 0-63
+     */
+    public var fromSquare: UInt8
+    /**
+     * Destination square index 0-63
+     */
+    public var toSquare: UInt8
+    /**
+     * UCI notation (e.g., "e2e4")
+     */
+    public var uci: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Source square index 0-63
+         */fromSquare: UInt8, 
+        /**
+         * Destination square index 0-63
+         */toSquare: UInt8, 
+        /**
+         * UCI notation (e.g., "e2e4")
+         */uci: String) {
+        self.fromSquare = fromSquare
+        self.toSquare = toSquare
+        self.uci = uci
+    }
+}
+
+#if compiler(>=6)
+extension BleMove: Sendable {}
+#endif
+
+
+extension BleMove: Equatable, Hashable {
+    public static func ==(lhs: BleMove, rhs: BleMove) -> Bool {
+        if lhs.fromSquare != rhs.fromSquare {
+            return false
+        }
+        if lhs.toSquare != rhs.toSquare {
+            return false
+        }
+        if lhs.uci != rhs.uci {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(fromSquare)
+        hasher.combine(toSquare)
+        hasher.combine(uci)
+    }
+}
+
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBleMove: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BleMove {
+        return
+            try BleMove(
+                fromSquare: FfiConverterUInt8.read(from: &buf), 
+                toSquare: FfiConverterUInt8.read(from: &buf), 
+                uci: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: BleMove, into buf: inout [UInt8]) {
+        FfiConverterUInt8.write(value.fromSquare, into: &buf)
+        FfiConverterUInt8.write(value.toSquare, into: &buf)
+        FfiConverterString.write(value.uci, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBleMove_lift(_ buf: RustBuffer) throws -> BleMove {
+    return try FfiConverterTypeBleMove.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBleMove_lower(_ value: BleMove) -> RustBuffer {
+    return FfiConverterTypeBleMove.lower(value)
+}
 
 
 /**
@@ -1295,6 +1636,30 @@ fileprivate struct FfiConverterOptionUInt8: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeBleMove: FfiConverterRustBuffer {
+    typealias SwiftType = BleMove?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeBleMove.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeBleMove.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeCommentaryResult: FfiConverterRustBuffer {
     typealias SwiftType = CommentaryResult?
 
@@ -1313,6 +1678,31 @@ fileprivate struct FfiConverterOptionTypeCommentaryResult: FfiConverterRustBuffe
         case 1: return try FfiConverterTypeCommentaryResult.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceString: FfiConverterRustBuffer {
+    typealias SwiftType = [String]
+
+    public static func write(_ value: [String], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterString.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [String] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [String]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterString.read(from: &buf))
+        }
+        return seq
     }
 }
 
@@ -1390,6 +1780,33 @@ fileprivate struct FfiConverterSequenceTypeMoveListEntry: FfiConverterRustBuffer
         return seq
     }
 }
+public func bleDeviceNames() -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_func_ble_device_names($0
+    )
+})
+}
+public func bleInitCode() -> Data  {
+    return try!  FfiConverterData.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_func_ble_init_code($0
+    )
+})
+}
+public func bleReadDataUuid() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_func_ble_read_data_uuid($0
+    )
+})
+}
+/**
+ * BLE protocol constants for Swift CoreBluetooth integration
+ */
+public func bleWriteUuid() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_func_ble_write_uuid($0
+    )
+})
+}
 
 private enum InitializationResult {
     case ok
@@ -1405,6 +1822,33 @@ private let initializationResult: InitializationResult = {
     let scaffolding_contract_version = ffi_chessnutz_uniffi_bridge_uniffi_contract_version()
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_func_ble_device_names() != 39555) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_func_ble_init_code() != 25076) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_func_ble_read_data_uuid() != 28640) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_func_ble_write_uuid() != 9145) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_build_led_command() != 39690) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_feed_ble_data() != 43750) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_is_starting_position() != 39862) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_poll() != 19326) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_reset() != 30723) {
+        return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_fen() != 13135) {
         return InitializationResult.apiChecksumMismatch
@@ -1430,6 +1874,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_play_san() != 56062) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_play_uci() != 39944) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_ply() != 4726) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -1440,6 +1887,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_voice_pack() != 26140) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_constructor_blebridge_new() != 34017) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_chessnutz_uniffi_bridge_checksum_constructor_chessnutzengine_new() != 28920) {

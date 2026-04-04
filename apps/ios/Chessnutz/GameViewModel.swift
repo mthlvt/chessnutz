@@ -18,6 +18,14 @@ class GameViewModel: ObservableObject {
     @Published var boardFlipped = false
 
     let speechEngine = SpeechEngine()
+    let bleManager = BLEManager()
+
+    @Published var inputMode: InputMode = .demo
+
+    enum InputMode: String, CaseIterable {
+        case demo = "Demo"
+        case board = "Board"
+    }
 
     private var engine: ChessnutzEngine
     private var moves: [String] = []
@@ -27,6 +35,13 @@ class GameViewModel: ObservableObject {
     init() {
         engine = ChessnutzEngine(voicePack: "pirate")
         boardState = engine.getBoard()
+
+        // Wire BLE move detection to commentary pipeline
+        bleManager.onMoveDetected = { [weak self] move in
+            Task { @MainActor in
+                self?.handleBleMove(move)
+            }
+        }
     }
 
     /// Load the Immortal Game and start playback.
@@ -67,6 +82,7 @@ class GameViewModel: ObservableObject {
         gameOver = false
         boardState = engine.getBoard()
         moveList = []
+        bleManager.resetBridge()
     }
 
     /// Switch voice pack personality.
@@ -129,6 +145,40 @@ class GameViewModel: ObservableObject {
             boardState = engine.getBoard()
             moveList = engine.getMoveList()
             scheduleNextMove()
+        }
+
+        gameOver = engine.isGameOver()
+    }
+
+    /// Handle a move detected from the Chessnut BLE board.
+    private func handleBleMove(_ move: BleMove) {
+        guard inputMode == .board else { return }
+
+        if let result = engine.playUci(uci: move.uci) {
+            boardState = engine.getBoard()
+            moveList = engine.getMoveList()
+            currentMoveNumber = engine.moveNumber()
+
+            let line = CommentaryDisplayLine(
+                id: commentaryLines.count,
+                san: result.san,
+                trigger: result.trigger,
+                text: result.text,
+                moveNumber: result.moveNumber,
+                isWhite: result.isWhite
+            )
+            commentaryLines.append(line)
+
+            // Highlight the move on the board LEDs
+            bleManager.highlightSquares([move.fromSquare, move.toSquare])
+
+            // Speak the commentary
+            speechEngine.speak(result.text)
+        } else {
+            // Move played but no commentary — still update board
+            boardState = engine.getBoard()
+            moveList = engine.getMoveList()
+            currentMoveNumber = engine.moveNumber()
         }
 
         gameOver = engine.isGameOver()

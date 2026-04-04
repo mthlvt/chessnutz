@@ -1,8 +1,11 @@
+use chessnutz_ble::protocol::{BleBoardState, BleSquareValue};
+use chessnutz_ble::{BoardEvent, DebouncedMove, DebouncerConfig, MoveDebouncer};
 use chessnutz_commentary::templates::{builtin_broadcaster_en, builtin_pirate_en, builtin_zen_en};
 use chessnutz_commentary::CommentaryEngine;
 use chessnutz_core::game::parse_movetext;
-use chessnutz_core::{Color, Game, MoveSource, Role};
+use chessnutz_core::{Color, Game, MoveSource, Role, Square};
 use std::sync::Mutex;
+use std::time::Instant;
 
 uniffi::setup_scaffolding!();
 
@@ -104,6 +107,27 @@ impl ChessnutzEngine {
 
         Some(CommentaryResult {
             san,
+            trigger: format!("{:?}", line.trigger),
+            text: line.text,
+            move_number: line.classification.move_number,
+            is_white: recorded.ply % 2 == 0,
+        })
+    }
+
+    /// Play a move in UCI notation (e.g., "e2e4"). Returns commentary if generated.
+    pub fn play_uci(&self, uci: String) -> Option<CommentaryResult> {
+        let mut inner = self.inner.lock().unwrap();
+        let EngineInner { game, commentary, .. } = &mut *inner;
+
+        let recorded = match game.play_uci(&uci) {
+            Ok(r) => r,
+            Err(_) => return None,
+        };
+
+        let line = commentary.comment(game, &recorded, None, None)?;
+
+        Some(CommentaryResult {
+            san: recorded.san.clone(),
             trigger: format!("{:?}", line.trigger),
             text: line.text,
             move_number: line.classification.move_number,
@@ -251,6 +275,173 @@ impl ChessnutzEngine {
          13. h5 Qg5 14. Qf3 Ng8 15. Bxf4 Qf6 16. Nc3 Bc5 17. Nd5 Qxb2 \
          18. Bd6 Bxg1 19. e5 Qxa1+ 20. Ke2 Na6 21. Nxg7+ Kd8 22. Qf6+ Nxf6 23. Be7#"
             .to_string()
+    }
+}
+
+/// BLE protocol constants for Swift CoreBluetooth integration
+#[uniffi::export]
+fn ble_write_uuid() -> String {
+    chessnutz_ble::protocol::WRITE_CHARACTERISTIC.to_string()
+}
+
+#[uniffi::export]
+fn ble_read_data_uuid() -> String {
+    chessnutz_ble::protocol::READ_DATA_CHARACTERISTIC.to_string()
+}
+
+#[uniffi::export]
+fn ble_init_code() -> Vec<u8> {
+    chessnutz_ble::protocol::INIT_CODE.to_vec()
+}
+
+#[uniffi::export]
+fn ble_device_names() -> Vec<String> {
+    chessnutz_ble::protocol::DEVICE_NAMES
+        .iter()
+        .map(|s| s.to_string())
+        .collect()
+}
+
+/// A detected move from the BLE board, FFI-safe
+#[derive(uniffi::Record)]
+pub struct BleMove {
+    /// Source square index 0-63
+    pub from_square: u8,
+    /// Destination square index 0-63
+    pub to_square: u8,
+    /// UCI notation (e.g., "e2e4")
+    pub uci: String,
+}
+
+/// Processes raw BLE board data and detects moves.
+/// Manages board state diffing and debouncing.
+#[derive(uniffi::Object)]
+pub struct BleBridge {
+    inner: Mutex<BleBridgeInner>,
+}
+
+struct BleBridgeInner {
+    prev_state: Option<BleBoardState>,
+    debouncer: MoveDebouncer,
+    pending_lift: Option<usize>,
+}
+
+#[uniffi::export]
+impl BleBridge {
+    #[uniffi::constructor]
+    pub fn new() -> Self {
+        Self {
+            inner: Mutex::new(BleBridgeInner {
+                prev_state: None,
+                debouncer: MoveDebouncer::new(DebouncerConfig::default()),
+                pending_lift: None,
+            }),
+        }
+    }
+
+    /// Feed raw BLE notification bytes (38 bytes).
+    /// Returns a confirmed move if the debouncer determines one occurred.
+    pub fn feed_ble_data(&self, data: Vec<u8>) -> Option<BleMove> {
+        let mut inner = self.inner.lock().unwrap();
+
+        let board = BleBoardState::from_notification(&data)?;
+        let now = Instant::now();
+
+        if let Some(prev) = &inner.prev_state {
+            let (emptied, filled) = board.diff(prev);
+
+            // Piece lifted: a square became empty
+            for sq in &emptied {
+                let square = Square::new(*sq as u32);
+                inner.debouncer.feed(BoardEvent::PieceLifted(square), now);
+                inner.pending_lift = Some(*sq);
+            }
+
+            // Piece placed: a square became occupied
+            for sq in &filled {
+                let square = Square::new(*sq as u32);
+                inner.debouncer.feed(BoardEvent::PiecePlaced(square), now);
+            }
+        }
+
+        inner.prev_state = Some(board);
+
+        // Poll the debouncer
+        if let Some(mv) = inner.debouncer.poll(now) {
+            let from_file = (mv.from as u32) % 8;
+            let from_rank = (mv.from as u32) / 8;
+            let to_file = (mv.to as u32) % 8;
+            let to_rank = (mv.to as u32) / 8;
+
+            let uci = format!(
+                "{}{}{}{}",
+                char::from(b'a' + from_file as u8),
+                from_rank + 1,
+                char::from(b'a' + to_file as u8),
+                to_rank + 1,
+            );
+
+            return Some(BleMove {
+                from_square: mv.from as u8,
+                to_square: mv.to as u8,
+                uci,
+            });
+        }
+
+        None
+    }
+
+    /// Poll the debouncer without new data (call periodically ~20ms).
+    /// Returns a confirmed move if stability timer elapsed.
+    pub fn poll(&self) -> Option<BleMove> {
+        let mut inner = self.inner.lock().unwrap();
+        let now = Instant::now();
+
+        if let Some(mv) = inner.debouncer.poll(now) {
+            let from_file = (mv.from as u32) % 8;
+            let from_rank = (mv.from as u32) / 8;
+            let to_file = (mv.to as u32) % 8;
+            let to_rank = (mv.to as u32) / 8;
+
+            let uci = format!(
+                "{}{}{}{}",
+                char::from(b'a' + from_file as u8),
+                from_rank + 1,
+                char::from(b'a' + to_file as u8),
+                to_rank + 1,
+            );
+
+            return Some(BleMove {
+                from_square: mv.from as u8,
+                to_square: mv.to as u8,
+                uci,
+            });
+        }
+
+        None
+    }
+
+    /// Check if the current board is in the starting position.
+    pub fn is_starting_position(&self) -> bool {
+        let inner = self.inner.lock().unwrap();
+        inner
+            .prev_state
+            .as_ref()
+            .is_some_and(|s| s.is_starting_position())
+    }
+
+    /// Reset the bridge state.
+    pub fn reset(&self) {
+        let mut inner = self.inner.lock().unwrap();
+        inner.prev_state = None;
+        inner.debouncer.reset();
+        inner.pending_lift = None;
+    }
+
+    /// Build LED command to highlight squares (e.g., last move).
+    pub fn build_led_command(&self, squares: Vec<u8>) -> Vec<u8> {
+        let sq: Vec<usize> = squares.iter().map(|&s| s as usize).collect();
+        chessnutz_ble::build_led_command(&sq).to_vec()
     }
 }
 
