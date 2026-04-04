@@ -282,8 +282,9 @@ pub fn build_led_command(lit_squares: &[usize]) -> [u8; 10] {
         let file = sq % 8; // 0=a, 7=h
 
         // cmd[2] = rank 8, cmd[9] = rank 1
+        // Bit order: a=bit7, b=bit6, ..., h=bit0 (reversed from file index)
         let byte_idx = 9 - rank;
-        cmd[byte_idx] |= 1 << file;
+        cmd[byte_idx] |= 1 << (7 - file);
     }
 
     cmd
@@ -332,10 +333,10 @@ mod tests {
         let cmd = build_led_command(&[12, 28]);
         assert_eq!(cmd[0], 0x0A);
         assert_eq!(cmd[1], 0x08);
-        // e2 = square 12, rank index 1, file 4 → cmd[8], bit 4
-        assert_eq!(cmd[8] & (1 << 4), 1 << 4);
-        // e4 = square 28, rank index 3, file 4 → cmd[6], bit 4
-        assert_eq!(cmd[6] & (1 << 4), 1 << 4);
+        // e2 = square 12, rank index 1, file 4 → cmd[8], bit (7-4)=3
+        assert_eq!(cmd[8] & (1 << 3), 1 << 3);
+        // e4 = square 28, rank index 3, file 4 → cmd[6], bit (7-4)=3
+        assert_eq!(cmd[6] & (1 << 3), 1 << 3);
     }
 
     #[test]

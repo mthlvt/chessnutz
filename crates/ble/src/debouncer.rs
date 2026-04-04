@@ -94,10 +94,11 @@ impl MoveDebouncer {
                 None
             }
 
-            // Piece lifted → lifted from another square: update origin
-            // (handles piece adjustments or picking up a different piece)
-            (DebouncerState::PieceLifted { .. }, BoardEvent::PieceLifted(sq)) => {
-                self.state = DebouncerState::PieceLifted { from: *sq };
+            // Piece lifted → another piece lifted: this is a capture.
+            // The player lifted their piece (from), then lifted the opponent's
+            // piece from the destination. Keep the original from square.
+            (DebouncerState::PieceLifted { .. }, BoardEvent::PieceLifted(_)) => {
+                // Don't change from — the first lifted piece is the moving piece
                 None
             }
 
@@ -298,6 +299,31 @@ mod tests {
         let mv2 = db.poll(t0 + ms(351)).unwrap();
         assert_eq!(mv2.from, Square::D7);
         assert_eq!(mv2.to, Square::D5);
+    }
+
+    #[test]
+    fn test_capture_move() {
+        // Capture sequence: lift own piece, lift opponent piece, place own piece
+        let mut db = MoveDebouncer::new(DebouncerConfig { stability_ms: 100 });
+        let t0 = Instant::now();
+
+        // 1. Lift own piece from e4
+        db.feed(BoardEvent::PieceLifted(Square::E4), t0);
+        assert!(matches!(db.state(), DebouncerState::PieceLifted { .. }));
+
+        // 2. Lift opponent piece from d5 (capture removal)
+        db.feed(BoardEvent::PieceLifted(Square::D5), t0 + ms(200));
+        // Should STILL have from=e4, not d5
+        assert!(matches!(db.state(), DebouncerState::PieceLifted { .. }));
+
+        // 3. Place own piece on d5
+        db.feed(BoardEvent::PiecePlaced(Square::D5), t0 + ms(400));
+        assert!(matches!(db.state(), DebouncerState::WaitingStability { .. }));
+
+        // 4. Wait for stability
+        let mv = db.poll(t0 + ms(501)).unwrap();
+        assert_eq!(mv.from, Square::E4); // from original square
+        assert_eq!(mv.to, Square::D5);   // to capture square
     }
 
     #[test]

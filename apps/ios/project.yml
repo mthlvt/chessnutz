@@ -16,24 +16,27 @@ targets:
     sources:
       - path: Chessnutz
         type: group
+    info:
+      path: Chessnutz/Info.plist
+      properties:
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSBluetoothAlwaysUsageDescription: "Chessnutz uses Bluetooth to connect to your Chessnut electronic chess board for live game commentary."
+        NSBluetoothPeripheralUsageDescription: "Chessnutz uses Bluetooth to connect to your Chessnut electronic chess board for live game commentary."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chessnutz.app
-        INFOPLIST_GENERATION_MODE: GeneratedFile
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: 1
-        GENERATE_INFOPLIST_FILE: true
-        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
-        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: true
-        INFOPLIST_KEY_UILaunchScreen_Generation: true
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
-        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Chessnutz uses Bluetooth to connect to your Chessnut electronic chess board."
-        INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription: "Chessnutz uses Bluetooth to connect to your Chessnut electronic chess board."
         SWIFT_EMIT_LOC_STRINGS: true
-    entitlements:
-      properties:
-        com.apple.developer.bluetooth.always: true
     dependencies:
       - framework: ../../build/ios/ChessnutzCore.xcframework
         embed: false
