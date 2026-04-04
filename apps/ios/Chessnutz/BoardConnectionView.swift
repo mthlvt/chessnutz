@@ -1,7 +1,6 @@
 import SwiftUI
 import CoreBluetooth
 
-/// UI for scanning and connecting to a Chessnut board.
 struct BoardConnectionView: View {
     @ObservedObject var bleManager: BLEManager
     @Environment(\.dismiss) private var dismiss
@@ -9,68 +8,121 @@ struct BoardConnectionView: View {
     var body: some View {
         NavigationStack {
             List {
+                // Status section
                 Section {
-                    if bleManager.isConnected {
+                    HStack {
+                        Image(systemName: statusIcon)
+                            .foregroundStyle(statusColor)
+                            .font(.title2)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(bleManager.bluetoothState.rawValue)
+                                .font(.headline)
+                            Text(bleManager.statusMessage)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                } header: {
+                    Text("Status")
+                }
+
+                // Connected board
+                if bleManager.isConnected {
+                    Section {
                         HStack {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundStyle(.green)
-                            Text(bleManager.connectedBoardName ?? "Connected")
-                                .font(.headline)
+                                .font(.title3)
+                            VStack(alignment: .leading) {
+                                Text(bleManager.connectedBoardName ?? "Chessnut Board")
+                                    .font(.headline)
+                                Text("Connected and ready")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             Spacer()
                             Button("Disconnect") {
                                 bleManager.disconnect()
                             }
                             .foregroundStyle(.red)
+                            .buttonStyle(.bordered)
                         }
-                    } else if bleManager.isScanning {
-                        HStack {
-                            ProgressView()
-                                .padding(.trailing, 8)
-                            Text("Scanning for Chessnut boards...")
-                                .foregroundStyle(.secondary)
-                        }
-                    } else {
-                        Button(action: { bleManager.startScanning() }) {
-                            HStack {
-                                Image(systemName: "antenna.radiowaves.left.and.right")
-                                Text("Scan for Boards")
-                            }
-                        }
+                    } header: {
+                        Text("Board")
                     }
-                } header: {
-                    Text("Connection")
                 }
 
-                if !bleManager.discoveredBoards.isEmpty && !bleManager.isConnected {
+                // Scan / discovered boards
+                if !bleManager.isConnected {
                     Section {
-                        ForEach(bleManager.discoveredBoards, id: \.identifier) { peripheral in
-                            Button(action: { bleManager.connect(to: peripheral) }) {
-                                HStack {
-                                    Image(systemName: "chess.board")
-                                    VStack(alignment: .leading) {
-                                        Text(peripheral.name ?? "Unknown Board")
-                                            .font(.headline)
-                                        Text(peripheral.identifier.uuidString.prefix(8) + "...")
-                                            .font(.caption)
+                        Button(action: { bleManager.startScanning() }) {
+                            HStack {
+                                if bleManager.bluetoothState == .scanning {
+                                    ProgressView()
+                                        .padding(.trailing, 4)
+                                    Text("Scanning...")
+                                } else {
+                                    Image(systemName: "antenna.radiowaves.left.and.right")
+                                    Text("Scan for Boards")
+                                }
+                            }
+                        }
+                        .disabled(!bleManager.canScan)
+
+                        if bleManager.bluetoothState == .scanning {
+                            Button("Stop Scanning") {
+                                bleManager.stopScanning()
+                            }
+                            .foregroundStyle(.secondary)
+                        }
+                    } header: {
+                        Text("Search")
+                    }
+
+                    if !bleManager.discoveredBoards.isEmpty {
+                        Section {
+                            ForEach(bleManager.discoveredBoards, id: \.peripheral.identifier) { board in
+                                Button(action: { bleManager.connect(to: board.peripheral) }) {
+                                    HStack {
+                                        Image(systemName: "checkerboard.rectangle")
+                                            .font(.title2)
+                                            .foregroundStyle(.primary)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(board.name)
+                                                .font(.headline)
+                                                .foregroundStyle(.primary)
+                                            Text("Signal: \(signalStrength(board.rssi))")
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        Spacer()
+                                        Image(systemName: "chevron.right")
                                             .foregroundStyle(.secondary)
                                     }
                                 }
                             }
+                        } header: {
+                            Text("Boards Found")
                         }
-                    } header: {
-                        Text("Discovered Boards")
                     }
                 }
 
+                // Help section
                 Section {
-                    Text("Place your Chessnut board nearby and tap Scan. Make sure the board is powered on and Bluetooth is enabled.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("Power on your Chessnut board", systemImage: "power")
+                        Label("Make sure Bluetooth is enabled", systemImage: "bluetooth")
+                        Label("Keep the board within range", systemImage: "wave.3.right")
+                        Label("Tap Scan to search", systemImage: "magnifyingglass")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 } header: {
-                    Text("Help")
+                    Text("Tips")
                 }
             }
-            .navigationTitle("Chessnut Board")
+            .navigationTitle("Connect Board")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -78,5 +130,35 @@ struct BoardConnectionView: View {
                 }
             }
         }
+    }
+
+    private var statusIcon: String {
+        switch bleManager.bluetoothState {
+        case .connected: return "antenna.radiowaves.left.and.right.circle.fill"
+        case .scanning: return "antenna.radiowaves.left.and.right"
+        case .connecting: return "arrow.triangle.2.circlepath"
+        case .poweredOn: return "bluetooth"
+        case .poweredOff: return "bluetooth.slash"
+        case .unauthorized: return "lock.circle"
+        case .unsupported: return "xmark.circle"
+        case .unknown: return "questionmark.circle"
+        }
+    }
+
+    private var statusColor: Color {
+        switch bleManager.bluetoothState {
+        case .connected: return .green
+        case .scanning, .connecting: return .blue
+        case .poweredOn: return .primary
+        case .poweredOff, .unauthorized, .unsupported: return .red
+        case .unknown: return .secondary
+        }
+    }
+
+    private func signalStrength(_ rssi: Int) -> String {
+        if rssi > -50 { return "Excellent" }
+        if rssi > -70 { return "Good" }
+        if rssi > -85 { return "Fair" }
+        return "Weak"
     }
 }

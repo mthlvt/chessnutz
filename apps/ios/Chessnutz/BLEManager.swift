@@ -1,53 +1,97 @@
 import CoreBluetooth
 import Foundation
 
+/// Bluetooth state for UI display
+enum BluetoothState: String {
+    case unknown = "Initializing..."
+    case poweredOff = "Bluetooth is off"
+    case unauthorized = "Bluetooth permission denied"
+    case unsupported = "Bluetooth not supported"
+    case poweredOn = "Ready"
+    case scanning = "Scanning..."
+    case connecting = "Connecting..."
+    case connected = "Connected"
+}
+
 /// Manages CoreBluetooth discovery and connection to Chessnut boards.
-/// Forwards raw BLE data to the Rust BleBridge for protocol parsing.
 final class BLEManager: NSObject, ObservableObject, @unchecked Sendable {
-    @Published var isScanning = false
+    @Published var bluetoothState: BluetoothState = .unknown
     @Published var isConnected = false
-    @Published var discoveredBoards: [CBPeripheral] = []
+    @Published var discoveredBoards: [(peripheral: CBPeripheral, rssi: Int, name: String)] = []
     @Published var connectedBoardName: String?
     @Published var lastMove: BleMove?
+    @Published var statusMessage: String = "Initializing Bluetooth..."
 
     private var centralManager: CBCentralManager!
     private var connectedPeripheral: CBPeripheral?
     private var writeCharacteristic: CBCharacteristic?
     private let bleBridge: BleBridge
 
-    /// Callback when a move is detected
     var onMoveDetected: ((BleMove) -> Void)?
 
     private lazy var writeUUID = CBUUID(string: bleWriteUuid())
     private lazy var readDataUUID = CBUUID(string: bleReadDataUuid())
 
     private var pollTimer: Timer?
+    private var scanTimer: Timer?
 
     override init() {
         self.bleBridge = BleBridge()
         super.init()
-        self.centralManager = CBCentralManager(delegate: self, queue: nil)
+        self.centralManager = CBCentralManager(delegate: self, queue: .main)
+    }
+
+    var canScan: Bool {
+        centralManager.state == .poweredOn && !isConnected
     }
 
     func startScanning() {
-        guard centralManager.state == .poweredOn else { return }
+        guard centralManager.state == .poweredOn else {
+            switch centralManager.state {
+            case .poweredOff:
+                statusMessage = "Please turn on Bluetooth in Settings"
+            case .unauthorized:
+                statusMessage = "Please allow Bluetooth in Settings > Chessnutz"
+            case .unsupported:
+                statusMessage = "This device doesn't support Bluetooth"
+            default:
+                statusMessage = "Bluetooth is not ready yet"
+            }
+            return
+        }
+
         discoveredBoards = []
-        isScanning = true
+        bluetoothState = .scanning
+        statusMessage = "Looking for Chessnut boards nearby..."
+
         centralManager.scanForPeripherals(withServices: nil, options: [
             CBCentralManagerScanOptionAllowDuplicatesKey: false
         ])
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
-            self?.stopScanning()
+
+        // Auto-stop after 15 seconds
+        scanTimer?.invalidate()
+        scanTimer = Timer.scheduledTimer(withTimeInterval: 15, repeats: false) { [weak self] _ in
+            guard let self, self.bluetoothState == .scanning else { return }
+            self.stopScanning()
+            if self.discoveredBoards.isEmpty {
+                self.statusMessage = "No boards found. Make sure your Chessnut is powered on."
+            }
         }
     }
 
     func stopScanning() {
         centralManager.stopScan()
-        isScanning = false
+        scanTimer?.invalidate()
+        scanTimer = nil
+        if !isConnected {
+            bluetoothState = .poweredOn
+        }
     }
 
     func connect(to peripheral: CBPeripheral) {
         stopScanning()
+        bluetoothState = .connecting
+        statusMessage = "Connecting to \(peripheral.name ?? "board")..."
         connectedPeripheral = peripheral
         peripheral.delegate = self
         centralManager.connect(peripheral, options: nil)
@@ -72,14 +116,20 @@ final class BLEManager: NSObject, ObservableObject, @unchecked Sendable {
         lastMove = nil
     }
 
+    // MARK: - Private
+
     private func cleanup() {
+        stopPolling()
         connectedPeripheral = nil
         writeCharacteristic = nil
         isConnected = false
         connectedBoardName = nil
         lastMove = nil
         bleBridge.reset()
-        stopPolling()
+        if centralManager.state == .poweredOn {
+            bluetoothState = .poweredOn
+            statusMessage = "Disconnected. Tap Scan to reconnect."
+        }
     }
 
     private func startPolling() {
@@ -96,17 +146,15 @@ final class BLEManager: NSObject, ObservableObject, @unchecked Sendable {
 
     private func pollDebouncer() {
         if let move = bleBridge.poll() {
-            DispatchQueue.main.async { [weak self] in
-                self?.lastMove = move
-                self?.onMoveDetected?(move)
-            }
+            lastMove = move
+            onMoveDetected?(move)
         }
     }
 
     private func isChessnutDevice(_ name: String?) -> Bool {
         guard let name else { return false }
         let knownNames = bleDeviceNames()
-        return knownNames.contains { name.contains($0) }
+        return knownNames.contains { name.localizedCaseInsensitiveContains($0) }
     }
 }
 
@@ -114,10 +162,23 @@ final class BLEManager: NSObject, ObservableObject, @unchecked Sendable {
 
 extension BLEManager: CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        if central.state != .poweredOn {
-            DispatchQueue.main.async { [weak self] in
-                self?.isScanning = false
-            }
+        switch central.state {
+        case .poweredOn:
+            bluetoothState = .poweredOn
+            statusMessage = "Bluetooth ready. Tap Scan to find your board."
+        case .poweredOff:
+            bluetoothState = .poweredOff
+            statusMessage = "Please turn on Bluetooth in Settings."
+            cleanup()
+        case .unauthorized:
+            bluetoothState = .unauthorized
+            statusMessage = "Bluetooth access denied. Go to Settings > Chessnutz > Bluetooth."
+        case .unsupported:
+            bluetoothState = .unsupported
+            statusMessage = "This device doesn't support Bluetooth LE."
+        default:
+            bluetoothState = .unknown
+            statusMessage = "Initializing Bluetooth..."
         }
     }
 
@@ -126,33 +187,42 @@ extension BLEManager: CBCentralManagerDelegate {
                          advertisementData: [String: Any],
                          rssi RSSI: NSNumber) {
         guard isChessnutDevice(peripheral.name) else { return }
+        let name = peripheral.name ?? "Chessnut Board"
         let id = peripheral.identifier
-        nonisolated(unsafe) let p = peripheral
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            if !self.discoveredBoards.contains(where: { $0.identifier == id }) {
-                self.discoveredBoards.append(p)
-            }
+
+        if !discoveredBoards.contains(where: { $0.peripheral.identifier == id }) {
+            nonisolated(unsafe) let p = peripheral
+            discoveredBoards.append((peripheral: p, rssi: RSSI.intValue, name: name))
+            statusMessage = "Found \(discoveredBoards.count) board(s)"
         }
     }
 
     func centralManager(_ central: CBCentralManager,
                          didConnect peripheral: CBPeripheral) {
         let name = peripheral.name ?? "Chessnut Board"
-        DispatchQueue.main.async { [weak self] in
-            self?.isConnected = true
-            self?.connectedBoardName = name
-        }
+        isConnected = true
+        connectedBoardName = name
+        bluetoothState = .connected
+        statusMessage = "Connected to \(name)"
         peripheral.discoverServices(nil)
         startPolling()
     }
 
     func centralManager(_ central: CBCentralManager,
+                         didFailToConnect peripheral: CBPeripheral,
+                         error: Error?) {
+        bluetoothState = .poweredOn
+        statusMessage = "Failed to connect: \(error?.localizedDescription ?? "unknown error")"
+        cleanup()
+    }
+
+    func centralManager(_ central: CBCentralManager,
                          didDisconnectPeripheral peripheral: CBPeripheral,
                          error: Error?) {
-        DispatchQueue.main.async { [weak self] in
-            self?.cleanup()
+        if let error {
+            statusMessage = "Disconnected: \(error.localizedDescription)"
         }
+        cleanup()
     }
 }
 
@@ -178,7 +248,9 @@ extension BLEManager: CBPeripheralDelegate {
             }
             if characteristic.uuid == writeUUID {
                 writeCharacteristic = characteristic
+                // Send initialization code
                 peripheral.writeValue(bleInitCode(), for: characteristic, type: .withResponse)
+                statusMessage = "Board initialized. Ready for play!"
             }
         }
     }
@@ -190,10 +262,8 @@ extension BLEManager: CBPeripheralDelegate {
               characteristic.uuid == readDataUUID else { return }
 
         if let move = bleBridge.feedBleData(data: data) {
-            DispatchQueue.main.async { [weak self] in
-                self?.lastMove = move
-                self?.onMoveDetected?(move)
-            }
+            lastMove = move
+            onMoveDetected?(move)
         }
     }
 }

@@ -119,8 +119,9 @@ struct CommentaryRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            Text(line.triggerEmoji)
-                .font(.title3)
+            Image(systemName: line.triggerIcon)
+                .font(.body)
+                .foregroundStyle(.secondary)
                 .frame(width: 24)
 
             VStack(alignment: .leading, spacing: 2) {

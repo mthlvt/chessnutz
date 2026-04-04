@@ -215,19 +215,19 @@ struct CommentaryDisplayLine: Identifiable {
         }
     }
 
-    var triggerEmoji: String {
+    var triggerIcon: String {
         switch trigger {
-        case "Checkmate": return "♔"
-        case "Brilliant": return "✦"
-        case "Blunder": return "✗"
-        case "Mistake": return "?"
-        case "Check": return "†"
-        case "Capture": return "⚔"
-        case "GameStart": return "▶"
-        case "GameEnd": return "■"
-        case _ where trigger.hasPrefix("Opening"): return "📖"
-        case _ where trigger.hasPrefix("PhaseShift"): return "⟳"
-        default: return "·"
+        case "Checkmate": return "crown.fill"
+        case "Brilliant": return "star.fill"
+        case "Blunder": return "exclamationmark.triangle.fill"
+        case "Mistake": return "questionmark.circle"
+        case "Check": return "bolt.fill"
+        case "Capture": return "arrow.trianglehead.swap"
+        case "GameStart": return "play.fill"
+        case "GameEnd": return "flag.checkered"
+        case _ where trigger.hasPrefix("Opening"): return "book.fill"
+        case _ where trigger.hasPrefix("PhaseShift"): return "arrow.triangle.2.circlepath"
+        default: return "circle.fill"
         }
     }
 }

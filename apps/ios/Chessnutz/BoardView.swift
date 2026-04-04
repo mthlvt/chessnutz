@@ -95,7 +95,7 @@ struct BoardView: View {
         case "rook":   return isWhite ? "♖" : "♜"
         case "bishop": return isWhite ? "♗" : "♝"
         case "knight": return isWhite ? "♘" : "♞"
-        case "pawn":   return isWhite ? "♙" : "♟"
+        case "pawn":   return isWhite ? "♙" : "♟\u{FE0E}"
         default:       return "?"
         }
     }
