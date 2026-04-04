@@ -59,6 +59,15 @@ pub struct CommentaryResult {
     pub is_white: bool,
 }
 
+/// Result of playing a UCI move — distinguishes invalid from no-commentary
+#[derive(uniffi::Record)]
+pub struct PlayResult {
+    /// Whether the move was legal
+    pub valid: bool,
+    /// Commentary (if any was generated)
+    pub commentary: Option<CommentaryResult>,
+}
+
 /// Main engine exposed to Swift via UniFFI.
 /// Wraps Game + CommentaryEngine behind a Mutex for thread safety.
 #[derive(uniffi::Object)]
@@ -116,23 +125,31 @@ impl ChessnutzEngine {
 
     /// Play a move in UCI notation (e.g., "e2e4"). Returns commentary if generated.
     pub fn play_uci(&self, uci: String) -> Option<CommentaryResult> {
+        let result = self.play_uci_checked(uci);
+        result.commentary
+    }
+
+    /// Play a UCI move and return whether it was valid + optional commentary.
+    pub fn play_uci_checked(&self, uci: String) -> PlayResult {
         let mut inner = self.inner.lock().unwrap();
         let EngineInner { game, commentary, .. } = &mut *inner;
 
         let recorded = match game.play_uci(&uci) {
             Ok(r) => r,
-            Err(_) => return None,
+            Err(_) => return PlayResult { valid: false, commentary: None },
         };
 
-        let line = commentary.comment(game, &recorded, None, None)?;
+        let commentary = commentary.comment(game, &recorded, None, None).map(|line| {
+            CommentaryResult {
+                san: recorded.san.clone(),
+                trigger: format!("{:?}", line.trigger),
+                text: line.text,
+                move_number: line.classification.move_number,
+                is_white: recorded.ply % 2 == 0,
+            }
+        });
 
-        Some(CommentaryResult {
-            san: recorded.san.clone(),
-            trigger: format!("{:?}", line.trigger),
-            text: line.text,
-            move_number: line.classification.move_number,
-            is_white: recorded.ply % 2 == 0,
-        })
+        PlayResult { valid: true, commentary }
     }
 
     /// Play all moves from a movetext string (e.g., "1. e4 e5 2. Nf3 Nc6").
@@ -469,9 +486,14 @@ impl BleBridge {
         chessnutz_ble::protocol::BeepPresets::move_confirmed().to_vec()
     }
 
-    /// Preset beep: error (low buzz)
-    pub fn beep_error(&self) -> Vec<u8> {
-        chessnutz_ble::protocol::BeepPresets::error().to_vec()
+    /// Preset beep: invalid move "uh-oh" — first beep (low)
+    pub fn beep_invalid_1(&self) -> Vec<u8> {
+        chessnutz_ble::protocol::BeepPresets::invalid_move_1().to_vec()
+    }
+
+    /// Preset beep: invalid move "uh-oh" — second beep (lower)
+    pub fn beep_invalid_2(&self) -> Vec<u8> {
+        chessnutz_ble::protocol::BeepPresets::invalid_move_2().to_vec()
     }
 }
 

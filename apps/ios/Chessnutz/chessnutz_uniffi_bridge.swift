@@ -564,14 +564,19 @@ public protocol BleBridgeProtocol: AnyObject, Sendable {
     func beepCheckmate()  -> Data
     
     /**
-     * Preset beep: error (low buzz)
-     */
-    func beepError()  -> Data
-    
-    /**
      * Preset beep: game ready (short chirp)
      */
     func beepGameReady()  -> Data
+    
+    /**
+     * Preset beep: invalid move "uh-oh" — first beep (low)
+     */
+    func beepInvalid1()  -> Data
+    
+    /**
+     * Preset beep: invalid move "uh-oh" — second beep (lower)
+     */
+    func beepInvalid2()  -> Data
     
     /**
      * Preset beep: move confirmed (soft)
@@ -695,21 +700,31 @@ open func beepCheckmate() -> Data  {
 }
     
     /**
-     * Preset beep: error (low buzz)
-     */
-open func beepError() -> Data  {
-    return try!  FfiConverterData.lift(try! rustCall() {
-    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_beep_error(self.uniffiClonePointer(),$0
-    )
-})
-}
-    
-    /**
      * Preset beep: game ready (short chirp)
      */
 open func beepGameReady() -> Data  {
     return try!  FfiConverterData.lift(try! rustCall() {
     uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_beep_game_ready(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * Preset beep: invalid move "uh-oh" — first beep (low)
+     */
+open func beepInvalid1() -> Data  {
+    return try!  FfiConverterData.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_beep_invalid_1(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * Preset beep: invalid move "uh-oh" — second beep (lower)
+     */
+open func beepInvalid2() -> Data  {
+    return try!  FfiConverterData.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_beep_invalid_2(self.uniffiClonePointer(),$0
     )
 })
 }
@@ -900,6 +915,11 @@ public protocol ChessnutzEngineProtocol: AnyObject, Sendable {
     func playUci(uci: String)  -> CommentaryResult?
     
     /**
+     * Play a UCI move and return whether it was valid + optional commentary.
+     */
+    func playUciChecked(uci: String)  -> PlayResult
+    
+    /**
      * Get current ply count.
      */
     func ply()  -> UInt32
@@ -1077,6 +1097,17 @@ open func playSan(san: String) -> CommentaryResult?  {
 open func playUci(uci: String) -> CommentaryResult?  {
     return try!  FfiConverterOptionTypeCommentaryResult.lift(try! rustCall() {
     uniffi_chessnutz_uniffi_bridge_fn_method_chessnutzengine_play_uci(self.uniffiClonePointer(),
+        FfiConverterString.lower(uci),$0
+    )
+})
+}
+    
+    /**
+     * Play a UCI move and return whether it was valid + optional commentary.
+     */
+open func playUciChecked(uci: String) -> PlayResult  {
+    return try!  FfiConverterTypePlayResult_lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_chessnutzengine_play_uci_checked(self.uniffiClonePointer(),
         FfiConverterString.lower(uci),$0
     )
 })
@@ -1717,6 +1748,91 @@ public func FfiConverterTypeMoveListEntry_lower(_ value: MoveListEntry) -> RustB
     return FfiConverterTypeMoveListEntry.lower(value)
 }
 
+
+/**
+ * Result of playing a UCI move — distinguishes invalid from no-commentary
+ */
+public struct PlayResult {
+    /**
+     * Whether the move was legal
+     */
+    public var valid: Bool
+    /**
+     * Commentary (if any was generated)
+     */
+    public var commentary: CommentaryResult?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Whether the move was legal
+         */valid: Bool, 
+        /**
+         * Commentary (if any was generated)
+         */commentary: CommentaryResult?) {
+        self.valid = valid
+        self.commentary = commentary
+    }
+}
+
+#if compiler(>=6)
+extension PlayResult: Sendable {}
+#endif
+
+
+extension PlayResult: Equatable, Hashable {
+    public static func ==(lhs: PlayResult, rhs: PlayResult) -> Bool {
+        if lhs.valid != rhs.valid {
+            return false
+        }
+        if lhs.commentary != rhs.commentary {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(valid)
+        hasher.combine(commentary)
+    }
+}
+
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePlayResult: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PlayResult {
+        return
+            try PlayResult(
+                valid: FfiConverterBool.read(from: &buf), 
+                commentary: FfiConverterOptionTypeCommentaryResult.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PlayResult, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.valid, into: &buf)
+        FfiConverterOptionTypeCommentaryResult.write(value.commentary, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePlayResult_lift(_ buf: RustBuffer) throws -> PlayResult {
+    return try FfiConverterTypePlayResult.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePlayResult_lower(_ value: PlayResult) -> RustBuffer {
+    return FfiConverterTypePlayResult.lower(value)
+}
+
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
@@ -1949,10 +2065,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_beep_checkmate() != 59026) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_beep_error() != 37160) {
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_beep_game_ready() != 16819) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_beep_game_ready() != 16819) {
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_beep_invalid_1() != 23657) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_beep_invalid_2() != 40529) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_beep_move_confirmed() != 52936) {
@@ -2001,6 +2120,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_play_uci() != 39944) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_play_uci_checked() != 831) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_ply() != 4726) {

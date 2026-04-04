@@ -256,9 +256,14 @@ impl BeepPresets {
         build_beep_command(1000, 100)
     }
 
-    /// Error buzz — invalid move
-    pub fn error() -> [u8; 6] {
-        build_beep_command(400, 300)
+    /// Error "uh-oh" — first beep of a double low beep for invalid moves
+    pub fn invalid_move_1() -> [u8; 6] {
+        build_beep_command(350, 150)
+    }
+
+    /// Error "uh-oh" — second beep (slightly lower)
+    pub fn invalid_move_2() -> [u8; 6] {
+        build_beep_command(250, 250)
     }
 
     /// Double chirp — game start

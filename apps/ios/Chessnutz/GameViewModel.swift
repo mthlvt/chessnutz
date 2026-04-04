@@ -154,40 +154,56 @@ class GameViewModel: ObservableObject {
     private func handleBleMove(_ move: BleMove) {
         guard inputMode == .board else { return }
 
-        if let result = engine.playUci(uci: move.uci) {
-            boardState = engine.getBoard()
-            moveList = engine.getMoveList()
-            currentMoveNumber = engine.moveNumber()
+        let result = engine.playUciChecked(uci: move.uci)
 
+        if !result.valid {
+            // Invalid move — uh-oh double beep + speak
+            bleManager.beepInvalidMove()
             let line = CommentaryDisplayLine(
                 id: commentaryLines.count,
-                san: result.san,
-                trigger: result.trigger,
-                text: result.text,
-                moveNumber: result.moveNumber,
-                isWhite: result.isWhite
+                san: move.uci,
+                trigger: "Invalid",
+                text: "That move isn't legal. Try again!",
+                moveNumber: engine.moveNumber(),
+                isWhite: engine.ply() % 2 == 0
+            )
+            commentaryLines.append(line)
+            speechEngine.speak("That move isn't legal.")
+            return
+        }
+
+        // Valid move
+        boardState = engine.getBoard()
+        moveList = engine.getMoveList()
+        currentMoveNumber = engine.moveNumber()
+
+        // Highlight the move on the board LEDs
+        bleManager.highlightSquares([move.fromSquare, move.toSquare])
+
+        if let commentary = result.commentary {
+            let line = CommentaryDisplayLine(
+                id: commentaryLines.count,
+                san: commentary.san,
+                trigger: commentary.trigger,
+                text: commentary.text,
+                moveNumber: commentary.moveNumber,
+                isWhite: commentary.isWhite
             )
             commentaryLines.append(line)
 
-            // Highlight the move on the board LEDs
-            bleManager.highlightSquares([move.fromSquare, move.toSquare])
-
             // Board beeps based on trigger
-            if result.trigger.contains("Checkmate") {
+            if commentary.trigger.contains("Checkmate") {
                 bleManager.beepCheckmate()
-            } else if result.trigger.contains("Check") {
+            } else if commentary.trigger.contains("Check") {
                 bleManager.beepCheck()
             } else {
                 bleManager.beepMoveConfirmed()
             }
 
             // Speak the commentary
-            speechEngine.speak(result.text)
+            speechEngine.speak(commentary.text)
         } else {
-            // Move played but no commentary — still update board
-            boardState = engine.getBoard()
-            moveList = engine.getMoveList()
-            currentMoveNumber = engine.moveNumber()
+            // Valid move but no commentary
             bleManager.beepMoveConfirmed()
         }
 
@@ -237,6 +253,7 @@ struct CommentaryDisplayLine: Identifiable {
         case "GameEnd": return "flag.checkered"
         case _ where trigger.hasPrefix("Opening"): return "book.fill"
         case _ where trigger.hasPrefix("PhaseShift"): return "arrow.triangle.2.circlepath"
+        case "Invalid": return "xmark.octagon.fill"
         default: return "circle.fill"
         }
     }

@@ -122,7 +122,15 @@ final class BLEManager: NSObject, ObservableObject, @unchecked Sendable {
     func beepCheck() { beep(bleBridge.beepCheck()) }
     func beepCheckmate() { beep(bleBridge.beepCheckmate()) }
     func beepMoveConfirmed() { beep(bleBridge.beepMoveConfirmed()) }
-    func beepError() { beep(bleBridge.beepError()) }
+
+    /// Double low beep "uh-oh" for invalid moves
+    func beepInvalidMove() {
+        beep(bleBridge.beepInvalid1())
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+            guard let self else { return }
+            self.beep(self.bleBridge.beepInvalid2())
+        }
+    }
 
     func resetBridge() {
         bleBridge.reset()
