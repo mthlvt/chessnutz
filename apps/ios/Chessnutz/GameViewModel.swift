@@ -1,0 +1,168 @@
+import Foundation
+import Combine
+
+/// Drives the chess game, generates commentary, and triggers speech.
+@MainActor
+class GameViewModel: ObservableObject {
+    @Published var commentaryLines: [CommentaryDisplayLine] = []
+    @Published var isPlaying = false
+    @Published var currentMoveNumber: UInt32 = 0
+    @Published var voicePack: String = "pirate"
+    @Published var playbackSpeed: Double = 1.5  // seconds between moves
+    @Published var gameOver = false
+
+    let speechEngine = SpeechEngine()
+
+    private var engine: ChessnutzEngine
+    private var moves: [String] = []
+    private var moveIndex = 0
+    private var playTimer: Timer?
+
+    init() {
+        engine = ChessnutzEngine(voicePack: "pirate")
+    }
+
+    /// Load the Immortal Game and start playback.
+    func playImmortalGame() {
+        reset()
+        let pgn = engine.immortalGamePgn()
+        moves = parseMovetext(pgn)
+        isPlaying = true
+        scheduleNextMove()
+    }
+
+    /// Toggle play/pause.
+    func togglePlayback() {
+        if isPlaying {
+            pause()
+        } else if moveIndex < moves.count {
+            isPlaying = true
+            scheduleNextMove()
+        }
+    }
+
+    /// Pause playback.
+    func pause() {
+        isPlaying = false
+        playTimer?.invalidate()
+        playTimer = nil
+    }
+
+    /// Reset everything for a new game.
+    func reset() {
+        pause()
+        speechEngine.stop()
+        engine.reset()
+        commentaryLines = []
+        moves = []
+        moveIndex = 0
+        currentMoveNumber = 0
+        gameOver = false
+    }
+
+    /// Switch voice pack personality.
+    func setVoicePack(_ pack: String) {
+        voicePack = pack
+        engine.setVoicePack(voicePack: pack)
+        speechEngine.setVoicePack(pack)
+    }
+
+    // MARK: - Private
+
+    private func scheduleNextMove() {
+        guard isPlaying, moveIndex < moves.count else {
+            isPlaying = false
+            return
+        }
+
+        playTimer?.invalidate()
+        playTimer = Timer.scheduledTimer(withTimeInterval: playbackSpeed, repeats: false) { [weak self] _ in
+            Task { @MainActor in
+                self?.playNextMove()
+            }
+        }
+    }
+
+    private func playNextMove() {
+        guard moveIndex < moves.count else {
+            isPlaying = false
+            gameOver = engine.isGameOver()
+            return
+        }
+
+        let san = moves[moveIndex]
+        moveIndex += 1
+        currentMoveNumber = engine.moveNumber()
+
+        if let result = engine.playSan(san: san) {
+            let line = CommentaryDisplayLine(
+                id: commentaryLines.count,
+                san: result.san,
+                trigger: result.trigger,
+                text: result.text,
+                moveNumber: result.moveNumber,
+                isWhite: result.isWhite
+            )
+            commentaryLines.append(line)
+
+            // Speak the commentary, then schedule next move
+            speechEngine.speak(result.text) { [weak self] in
+                Task { @MainActor in
+                    self?.scheduleNextMove()
+                }
+            }
+        } else {
+            // No commentary (silence) — schedule next move immediately
+            scheduleNextMove()
+        }
+
+        gameOver = engine.isGameOver()
+    }
+
+    /// Parse PGN movetext into individual SAN moves.
+    private func parseMovetext(_ pgn: String) -> [String] {
+        pgn.split(separator: " ")
+            .map(String.init)
+            .filter { token in
+                !token.hasSuffix(".")
+                    && token != "1-0"
+                    && token != "0-1"
+                    && token != "1/2-1/2"
+                    && token != "*"
+            }
+    }
+}
+
+/// A commentary line for display in the UI.
+struct CommentaryDisplayLine: Identifiable {
+    let id: Int
+    let san: String
+    let trigger: String
+    let text: String
+    let moveNumber: UInt32
+    let isWhite: Bool
+
+    var moveLabel: String {
+        if isWhite {
+            return "\(moveNumber). \(san)"
+        } else {
+            return "\(moveNumber)... \(san)"
+        }
+    }
+
+    var triggerEmoji: String {
+        switch trigger {
+        case "Checkmate": return "♔"
+        case "Brilliant": return "✦"
+        case "Blunder": return "✗"
+        case "Mistake": return "?"
+        case "Check": return "†"
+        case "Capture": return "⚔"
+        case "GameStart": return "▶"
+        case "GameEnd": return "■"
+        case _ where trigger.hasPrefix("Opening"): return "📖"
+        case _ where trigger.hasPrefix("PhaseShift"): return "⟳"
+        default: return "·"
+        }
+    }
+}

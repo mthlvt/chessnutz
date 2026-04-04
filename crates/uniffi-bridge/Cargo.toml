@@ -1,0 +1,22 @@
+[package]
+name = "chessnutz-uniffi-bridge"
+description = "UniFFI bridge exposing Chessnutz Rust core to Swift/Kotlin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["lib", "staticlib"]
+name = "chessnutz_uniffi_bridge"
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+
+[dependencies]
+chessnutz-core = { path = "../core" }
+chessnutz-commentary = { path = "../commentary" }
+uniffi = { version = "0.29", features = ["cli"] }
+
+[build-dependencies]
+uniffi = { version = "0.29", features = ["build"] }

@@ -8,6 +8,7 @@ members = [
     "crates/api",
     "crates/opening-book",
     "crates/cli",
+    "crates/uniffi-bridge",
 ]
 resolver = "2"
 
