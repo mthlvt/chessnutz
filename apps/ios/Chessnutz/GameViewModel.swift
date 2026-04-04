@@ -172,6 +172,15 @@ class GameViewModel: ObservableObject {
             // Highlight the move on the board LEDs
             bleManager.highlightSquares([move.fromSquare, move.toSquare])
 
+            // Board beeps based on trigger
+            if result.trigger.contains("Checkmate") {
+                bleManager.beepCheckmate()
+            } else if result.trigger.contains("Check") {
+                bleManager.beepCheck()
+            } else {
+                bleManager.beepMoveConfirmed()
+            }
+
             // Speak the commentary
             speechEngine.speak(result.text)
         } else {
@@ -179,6 +188,7 @@ class GameViewModel: ObservableObject {
             boardState = engine.getBoard()
             moveList = engine.getMoveList()
             currentMoveNumber = engine.moveNumber()
+            bleManager.beepMoveConfirmed()
         }
 
         gameOver = engine.isGameOver()

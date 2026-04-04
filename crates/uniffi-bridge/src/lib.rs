@@ -443,6 +443,36 @@ impl BleBridge {
         let sq: Vec<usize> = squares.iter().map(|&s| s as usize).collect();
         chessnutz_ble::build_led_command(&sq).to_vec()
     }
+
+    /// Build a beep command with custom frequency (Hz) and duration (ms).
+    pub fn build_beep_command(&self, frequency_hz: u16, duration_ms: u16) -> Vec<u8> {
+        chessnutz_ble::protocol::build_beep_command(frequency_hz, duration_ms).to_vec()
+    }
+
+    /// Preset beep: game ready (short chirp)
+    pub fn beep_game_ready(&self) -> Vec<u8> {
+        chessnutz_ble::protocol::BeepPresets::game_ready().to_vec()
+    }
+
+    /// Preset beep: check (quick high)
+    pub fn beep_check(&self) -> Vec<u8> {
+        chessnutz_ble::protocol::BeepPresets::check().to_vec()
+    }
+
+    /// Preset beep: checkmate (long dramatic)
+    pub fn beep_checkmate(&self) -> Vec<u8> {
+        chessnutz_ble::protocol::BeepPresets::checkmate().to_vec()
+    }
+
+    /// Preset beep: move confirmed (soft)
+    pub fn beep_move_confirmed(&self) -> Vec<u8> {
+        chessnutz_ble::protocol::BeepPresets::move_confirmed().to_vec()
+    }
+
+    /// Preset beep: error (low buzz)
+    pub fn beep_error(&self) -> Vec<u8> {
+        chessnutz_ble::protocol::BeepPresets::error().to_vec()
+    }
 }
 
 #[cfg(test)]

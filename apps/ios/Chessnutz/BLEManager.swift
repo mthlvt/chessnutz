@@ -111,6 +111,19 @@ final class BLEManager: NSObject, ObservableObject, @unchecked Sendable {
         peripheral.writeValue(cmd, for: characteristic, type: .withResponse)
     }
 
+    /// Send a beep command to the board.
+    func beep(_ command: Data) {
+        guard let characteristic = writeCharacteristic,
+              let peripheral = connectedPeripheral else { return }
+        peripheral.writeValue(command, for: characteristic, type: .withResponse)
+    }
+
+    func beepGameReady() { beep(bleBridge.beepGameReady()) }
+    func beepCheck() { beep(bleBridge.beepCheck()) }
+    func beepCheckmate() { beep(bleBridge.beepCheckmate()) }
+    func beepMoveConfirmed() { beep(bleBridge.beepMoveConfirmed()) }
+    func beepError() { beep(bleBridge.beepError()) }
+
     func resetBridge() {
         bleBridge.reset()
         lastMove = nil
@@ -251,6 +264,10 @@ extension BLEManager: CBPeripheralDelegate {
                 // Send initialization code
                 peripheral.writeValue(bleInitCode(), for: characteristic, type: .withResponse)
                 statusMessage = "Board initialized. Ready for play!"
+
+                // Beep to confirm connection
+                let beepCmd = bleBridge.beepGameReady()
+                peripheral.writeValue(beepCmd, for: characteristic, type: .withResponse)
             }
         }
     }

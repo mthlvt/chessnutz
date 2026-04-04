@@ -416,6 +416,22 @@ fileprivate struct FfiConverterUInt8: FfiConverterPrimitive {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterUInt16: FfiConverterPrimitive {
+    typealias FfiType = UInt16
+    typealias SwiftType = UInt16
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UInt16 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterUInt32: FfiConverterPrimitive {
     typealias FfiType = UInt32
     typealias SwiftType = UInt32
@@ -538,6 +554,36 @@ fileprivate struct FfiConverterData: FfiConverterRustBuffer {
 public protocol BleBridgeProtocol: AnyObject, Sendable {
     
     /**
+     * Preset beep: check (quick high)
+     */
+    func beepCheck()  -> Data
+    
+    /**
+     * Preset beep: checkmate (long dramatic)
+     */
+    func beepCheckmate()  -> Data
+    
+    /**
+     * Preset beep: error (low buzz)
+     */
+    func beepError()  -> Data
+    
+    /**
+     * Preset beep: game ready (short chirp)
+     */
+    func beepGameReady()  -> Data
+    
+    /**
+     * Preset beep: move confirmed (soft)
+     */
+    func beepMoveConfirmed()  -> Data
+    
+    /**
+     * Build a beep command with custom frequency (Hz) and duration (ms).
+     */
+    func buildBeepCommand(frequencyHz: UInt16, durationMs: UInt16)  -> Data
+    
+    /**
      * Build LED command to highlight squares (e.g., last move).
      */
     func buildLedCommand(squares: Data)  -> Data
@@ -627,6 +673,68 @@ public convenience init() {
 
     
 
+    
+    /**
+     * Preset beep: check (quick high)
+     */
+open func beepCheck() -> Data  {
+    return try!  FfiConverterData.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_beep_check(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * Preset beep: checkmate (long dramatic)
+     */
+open func beepCheckmate() -> Data  {
+    return try!  FfiConverterData.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_beep_checkmate(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * Preset beep: error (low buzz)
+     */
+open func beepError() -> Data  {
+    return try!  FfiConverterData.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_beep_error(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * Preset beep: game ready (short chirp)
+     */
+open func beepGameReady() -> Data  {
+    return try!  FfiConverterData.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_beep_game_ready(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * Preset beep: move confirmed (soft)
+     */
+open func beepMoveConfirmed() -> Data  {
+    return try!  FfiConverterData.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_beep_move_confirmed(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * Build a beep command with custom frequency (Hz) and duration (ms).
+     */
+open func buildBeepCommand(frequencyHz: UInt16, durationMs: UInt16) -> Data  {
+    return try!  FfiConverterData.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_blebridge_build_beep_command(self.uniffiClonePointer(),
+        FfiConverterUInt16.lower(frequencyHz),
+        FfiConverterUInt16.lower(durationMs),$0
+    )
+})
+}
     
     /**
      * Build LED command to highlight squares (e.g., last move).
@@ -1833,6 +1941,24 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_chessnutz_uniffi_bridge_checksum_func_ble_write_uuid() != 9145) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_beep_check() != 5304) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_beep_checkmate() != 59026) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_beep_error() != 37160) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_beep_game_ready() != 16819) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_beep_move_confirmed() != 52936) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_build_beep_command() != 59871) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_chessnutz_uniffi_bridge_checksum_method_blebridge_build_led_command() != 39690) {

@@ -218,6 +218,55 @@ impl BleBoardState {
     }
 }
 
+/// Beep command header
+pub const BEEP_HEADER: [u8; 2] = [0x0B, 0x04];
+
+/// Build a beep command with customizable frequency (Hz) and duration (ms).
+/// Returns a 6-byte command: [0x0B, 0x04, freq_hi, freq_lo, dur_hi, dur_lo]
+pub fn build_beep_command(frequency_hz: u16, duration_ms: u16) -> [u8; 6] {
+    let mut cmd = [0u8; 6];
+    cmd[0] = BEEP_HEADER[0];
+    cmd[1] = BEEP_HEADER[1];
+    cmd[2..4].copy_from_slice(&frequency_hz.to_be_bytes());
+    cmd[4..6].copy_from_slice(&duration_ms.to_be_bytes());
+    cmd
+}
+
+/// Preset beep patterns for game events
+pub struct BeepPresets;
+
+impl BeepPresets {
+    /// Short chirp — game ready / board connected
+    pub fn game_ready() -> [u8; 6] {
+        build_beep_command(1200, 150)
+    }
+
+    /// Quick high beep — check
+    pub fn check() -> [u8; 6] {
+        build_beep_command(1500, 200)
+    }
+
+    /// Long dramatic tone — checkmate
+    pub fn checkmate() -> [u8; 6] {
+        build_beep_command(800, 500)
+    }
+
+    /// Soft confirmation — valid move detected
+    pub fn move_confirmed() -> [u8; 6] {
+        build_beep_command(1000, 100)
+    }
+
+    /// Error buzz — invalid move
+    pub fn error() -> [u8; 6] {
+        build_beep_command(400, 300)
+    }
+
+    /// Double chirp — game start
+    pub fn game_start() -> [u8; 6] {
+        build_beep_command(1400, 100)
+    }
+}
+
 /// Build LED control bytes from a set of squares to illuminate.
 /// Returns a 10-byte command: [0x0A, 0x08, R8, R7, R6, R5, R4, R3, R2, R1]
 pub fn build_led_command(lit_squares: &[usize]) -> [u8; 10] {
