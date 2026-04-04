@@ -1,10 +1,45 @@
 use chessnutz_commentary::templates::{builtin_broadcaster_en, builtin_pirate_en, builtin_zen_en};
 use chessnutz_commentary::CommentaryEngine;
 use chessnutz_core::game::parse_movetext;
-use chessnutz_core::{Game, MoveSource};
+use chessnutz_core::{Color, Game, MoveSource, Position, Role};
 use std::sync::Mutex;
 
 uniffi::setup_scaffolding!();
+
+/// A piece on the board, FFI-safe
+#[derive(uniffi::Record)]
+pub struct BoardPiece {
+    /// Square index 0-63 (a1=0, b1=1, ..., h8=63)
+    pub square: u8,
+    /// Piece type: "pawn", "knight", "bishop", "rook", "queen", "king"
+    pub piece_type: String,
+    /// "white" or "black"
+    pub color: String,
+}
+
+/// Full board state for rendering, FFI-safe
+#[derive(uniffi::Record)]
+pub struct BoardState {
+    /// All pieces currently on the board
+    pub pieces: Vec<BoardPiece>,
+    /// Last move origin square (0-63), or None
+    pub last_move_from: Option<u8>,
+    /// Last move destination square (0-63), or None
+    pub last_move_to: Option<u8>,
+    /// Whether it's white's turn
+    pub is_white_turn: bool,
+    /// Material balance in centipawns (positive = white advantage)
+    pub material_balance: i32,
+}
+
+/// A move in the move list, FFI-safe
+#[derive(uniffi::Record)]
+pub struct MoveListEntry {
+    pub san: String,
+    pub move_number: u32,
+    pub is_white: bool,
+    pub trigger: String,
+}
 
 /// Result of commentary for a single move, FFI-safe
 #[derive(uniffi::Record)]
@@ -135,6 +170,80 @@ impl ChessnutzEngine {
         self.inner.lock().unwrap().voice_pack.clone()
     }
 
+    /// Get the current board state for rendering.
+    pub fn get_board(&self) -> BoardState {
+        let inner = self.inner.lock().unwrap();
+        let pos = inner.game.position();
+        let board = pos.board();
+
+        let mut pieces = Vec::new();
+        for sq in shakmaty::Square::ALL {
+            if let Some(piece) = board.piece_at(sq) {
+                pieces.push(BoardPiece {
+                    square: sq as u8,
+                    piece_type: match piece.role {
+                        Role::Pawn => "pawn",
+                        Role::Knight => "knight",
+                        Role::Bishop => "bishop",
+                        Role::Rook => "rook",
+                        Role::Queen => "queen",
+                        Role::King => "king",
+                    }
+                    .to_string(),
+                    color: match piece.color {
+                        Color::White => "white",
+                        Color::Black => "black",
+                    }
+                    .to_string(),
+                });
+            }
+        }
+
+        // Get last move squares
+        let (last_from, last_to) = inner
+            .game
+            .history()
+            .last()
+            .map(|m| {
+                let (f, t) = match &m.mv {
+                    shakmaty::Move::Normal { from, to, .. } => (Some(*from as u8), Some(*to as u8)),
+                    shakmaty::Move::Castle { king, rook } => {
+                        (Some(*king as u8), Some(*rook as u8))
+                    }
+                    shakmaty::Move::EnPassant { from, to } => {
+                        (Some(*from as u8), Some(*to as u8))
+                    }
+                    shakmaty::Move::Put { to, .. } => (None, Some(*to as u8)),
+                };
+                (f, t)
+            })
+            .unwrap_or((None, None));
+
+        BoardState {
+            pieces,
+            last_move_from: last_from,
+            last_move_to: last_to,
+            is_white_turn: pos.turn() == Color::White,
+            material_balance: pos.material_balance(),
+        }
+    }
+
+    /// Get the move list with commentary annotations.
+    pub fn get_move_list(&self) -> Vec<MoveListEntry> {
+        let inner = self.inner.lock().unwrap();
+        inner
+            .game
+            .history()
+            .iter()
+            .map(|m| MoveListEntry {
+                san: m.san.clone(),
+                move_number: m.ply / 2 + 1,
+                is_white: m.ply % 2 == 0,
+                trigger: String::new(), // Could be populated if we track triggers
+            })
+            .collect()
+    }
+
     /// Get the Immortal Game movetext for demo purposes.
     pub fn immortal_game_pgn(&self) -> String {
         "1. e4 e5 2. f4 exf4 3. Bc4 Qh4+ 4. Kf1 b5 5. Bxb5 Nf6 6. Nf3 Qh6 \
@@ -191,6 +300,35 @@ mod tests {
         assert_eq!(engine.ply(), 1);
         engine.reset();
         assert_eq!(engine.ply(), 0);
+    }
+
+    #[test]
+    fn test_board_state() {
+        let engine = ChessnutzEngine::new("pirate".to_string());
+        let board = engine.get_board();
+        assert_eq!(board.pieces.len(), 32); // all pieces on board
+        assert!(board.is_white_turn);
+        assert_eq!(board.material_balance, 0);
+        assert!(board.last_move_from.is_none());
+
+        engine.play_san("e4".to_string());
+        let board = engine.get_board();
+        assert_eq!(board.pieces.len(), 32);
+        assert!(!board.is_white_turn);
+        assert!(board.last_move_from.is_some());
+    }
+
+    #[test]
+    fn test_move_list() {
+        let engine = ChessnutzEngine::new("pirate".to_string());
+        engine.play_san("e4".to_string());
+        engine.play_san("e5".to_string());
+        let moves = engine.get_move_list();
+        assert_eq!(moves.len(), 2);
+        assert_eq!(moves[0].san, "e4");
+        assert!(moves[0].is_white);
+        assert_eq!(moves[1].san, "e5");
+        assert!(!moves[1].is_white);
     }
 
     #[test]

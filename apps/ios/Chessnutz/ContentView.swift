@@ -9,14 +9,29 @@ struct ContentView: View {
                 // Status bar
                 StatusBar(viewModel: viewModel)
 
+                // Chess board
+                BoardView(boardState: viewModel.boardState, flipped: viewModel.boardFlipped)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+
+                // Move list
+                MoveListView(moves: viewModel.moveList)
+
                 // Commentary transcript
-                CommentaryView(lines: viewModel.commentaryLines)
+                CommentaryTranscriptView(lines: viewModel.commentaryLines)
 
                 // Controls
                 ControlBar(viewModel: viewModel)
             }
             .navigationTitle("Chessnutz")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: { viewModel.boardFlipped.toggle() }) {
+                        Image(systemName: "arrow.up.arrow.down")
+                    }
+                }
+            }
         }
     }
 }
@@ -46,32 +61,33 @@ struct StatusBar: View {
                     Circle()
                         .fill(viewModel.gameOver ? .red : .green)
                         .frame(width: 8, height: 8)
-                    Text(viewModel.gameOver ? "Game Over" : "In Progress")
+                    Text(viewModel.gameOver ? "Game Over" : (viewModel.boardState.isWhiteTurn ? "White" : "Black"))
                         .font(.caption)
                 }
             }
         }
         .padding(.horizontal)
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
         .background(Color(.systemGroupedBackground))
     }
 }
 
 // MARK: - Commentary Transcript
 
-struct CommentaryView: View {
+struct CommentaryTranscriptView: View {
     let lines: [CommentaryDisplayLine]
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
+                LazyVStack(alignment: .leading, spacing: 8) {
                     ForEach(lines) { line in
                         CommentaryRow(line: line)
                             .id(line.id)
                     }
                 }
-                .padding()
+                .padding(.horizontal)
+                .padding(.vertical, 4)
             }
             .onChange(of: lines.count) { _, _ in
                 if let last = lines.last {
@@ -90,21 +106,21 @@ struct CommentaryRow: View {
     let line: CommentaryDisplayLine
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: 8) {
             Text(line.triggerEmoji)
-                .font(.title2)
-                .frame(width: 30)
+                .font(.title3)
+                .frame(width: 24)
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(line.moveLabel)
-                    .font(.caption.monospaced().bold())
+                    .font(.caption2.monospaced().bold())
                     .foregroundStyle(.secondary)
                 Text(line.text)
-                    .font(.body)
+                    .font(.callout)
                     .lineLimit(nil)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 2)
     }
 }
 
@@ -114,7 +130,7 @@ struct ControlBar: View {
     @ObservedObject var viewModel: GameViewModel
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             // Voice pack picker
             HStack {
                 Text("Voice:")
@@ -133,8 +149,7 @@ struct ControlBar: View {
             }
 
             // Playback controls
-            HStack(spacing: 20) {
-                // Play / Pause
+            HStack(spacing: 16) {
                 Button(action: {
                     if viewModel.commentaryLines.isEmpty {
                         viewModel.playImmortalGame()
@@ -143,20 +158,18 @@ struct ControlBar: View {
                     }
                 }) {
                     Image(systemName: viewModel.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                        .font(.system(size: 44))
+                        .font(.system(size: 40))
                 }
 
-                // Reset
                 Button(action: { viewModel.reset() }) {
                     Image(systemName: "arrow.counterclockwise.circle")
-                        .font(.system(size: 32))
+                        .font(.system(size: 28))
                         .foregroundStyle(.secondary)
                 }
 
                 Spacer()
 
-                // Speed control
-                VStack(alignment: .trailing) {
+                VStack(alignment: .trailing, spacing: 2) {
                     Text("Speed")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
@@ -166,11 +179,12 @@ struct ControlBar: View {
                         Text("Slow").tag(3.0)
                     }
                     .pickerStyle(.segmented)
-                    .frame(width: 180)
+                    .frame(width: 170)
                 }
             }
         }
-        .padding()
+        .padding(.horizontal)
+        .padding(.vertical, 8)
         .background(Color(.systemGroupedBackground))
     }
 }

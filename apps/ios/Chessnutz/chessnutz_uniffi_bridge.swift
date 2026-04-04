@@ -400,6 +400,22 @@ fileprivate final class UniffiHandleMap<T>: @unchecked Sendable {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterUInt8: FfiConverterPrimitive {
+    typealias FfiType = UInt8
+    typealias SwiftType = UInt8
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UInt8 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: UInt8, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterUInt32: FfiConverterPrimitive {
     typealias FfiType = UInt32
     typealias SwiftType = UInt32
@@ -409,6 +425,22 @@ fileprivate struct FfiConverterUInt32: FfiConverterPrimitive {
     }
 
     public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterInt32: FfiConverterPrimitive {
+    typealias FfiType = Int32
+    typealias SwiftType = Int32
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Int32 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: Int32, into buf: inout [UInt8]) {
         writeInt(&buf, lower(value))
     }
 }
@@ -491,6 +523,16 @@ public protocol ChessnutzEngineProtocol: AnyObject, Sendable {
      * Get current position as FEN string.
      */
     func fen()  -> String
+    
+    /**
+     * Get the current board state for rendering.
+     */
+    func getBoard()  -> BoardState
+    
+    /**
+     * Get the move list with commentary annotations.
+     */
+    func getMoveList()  -> [MoveListEntry]
     
     /**
      * Get the Immortal Game movetext for demo purposes.
@@ -613,6 +655,26 @@ public convenience init(voicePack: String) {
 open func fen() -> String  {
     return try!  FfiConverterString.lift(try! rustCall() {
     uniffi_chessnutz_uniffi_bridge_fn_method_chessnutzengine_fen(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * Get the current board state for rendering.
+     */
+open func getBoard() -> BoardState  {
+    return try!  FfiConverterTypeBoardState_lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_chessnutzengine_get_board(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * Get the move list with commentary annotations.
+     */
+open func getMoveList() -> [MoveListEntry]  {
+    return try!  FfiConverterSequenceTypeMoveListEntry.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_chessnutzengine_get_move_list(self.uniffiClonePointer(),$0
     )
 })
 }
@@ -766,6 +828,232 @@ public func FfiConverterTypeChessnutzEngine_lower(_ value: ChessnutzEngine) -> U
 
 
 /**
+ * A piece on the board, FFI-safe
+ */
+public struct BoardPiece {
+    /**
+     * Square index 0-63 (a1=0, b1=1, ..., h8=63)
+     */
+    public var square: UInt8
+    /**
+     * Piece type: "pawn", "knight", "bishop", "rook", "queen", "king"
+     */
+    public var pieceType: String
+    /**
+     * "white" or "black"
+     */
+    public var color: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Square index 0-63 (a1=0, b1=1, ..., h8=63)
+         */square: UInt8, 
+        /**
+         * Piece type: "pawn", "knight", "bishop", "rook", "queen", "king"
+         */pieceType: String, 
+        /**
+         * "white" or "black"
+         */color: String) {
+        self.square = square
+        self.pieceType = pieceType
+        self.color = color
+    }
+}
+
+#if compiler(>=6)
+extension BoardPiece: Sendable {}
+#endif
+
+
+extension BoardPiece: Equatable, Hashable {
+    public static func ==(lhs: BoardPiece, rhs: BoardPiece) -> Bool {
+        if lhs.square != rhs.square {
+            return false
+        }
+        if lhs.pieceType != rhs.pieceType {
+            return false
+        }
+        if lhs.color != rhs.color {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(square)
+        hasher.combine(pieceType)
+        hasher.combine(color)
+    }
+}
+
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBoardPiece: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BoardPiece {
+        return
+            try BoardPiece(
+                square: FfiConverterUInt8.read(from: &buf), 
+                pieceType: FfiConverterString.read(from: &buf), 
+                color: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: BoardPiece, into buf: inout [UInt8]) {
+        FfiConverterUInt8.write(value.square, into: &buf)
+        FfiConverterString.write(value.pieceType, into: &buf)
+        FfiConverterString.write(value.color, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBoardPiece_lift(_ buf: RustBuffer) throws -> BoardPiece {
+    return try FfiConverterTypeBoardPiece.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBoardPiece_lower(_ value: BoardPiece) -> RustBuffer {
+    return FfiConverterTypeBoardPiece.lower(value)
+}
+
+
+/**
+ * Full board state for rendering, FFI-safe
+ */
+public struct BoardState {
+    /**
+     * All pieces currently on the board
+     */
+    public var pieces: [BoardPiece]
+    /**
+     * Last move origin square (0-63), or None
+     */
+    public var lastMoveFrom: UInt8?
+    /**
+     * Last move destination square (0-63), or None
+     */
+    public var lastMoveTo: UInt8?
+    /**
+     * Whether it's white's turn
+     */
+    public var isWhiteTurn: Bool
+    /**
+     * Material balance in centipawns (positive = white advantage)
+     */
+    public var materialBalance: Int32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * All pieces currently on the board
+         */pieces: [BoardPiece], 
+        /**
+         * Last move origin square (0-63), or None
+         */lastMoveFrom: UInt8?, 
+        /**
+         * Last move destination square (0-63), or None
+         */lastMoveTo: UInt8?, 
+        /**
+         * Whether it's white's turn
+         */isWhiteTurn: Bool, 
+        /**
+         * Material balance in centipawns (positive = white advantage)
+         */materialBalance: Int32) {
+        self.pieces = pieces
+        self.lastMoveFrom = lastMoveFrom
+        self.lastMoveTo = lastMoveTo
+        self.isWhiteTurn = isWhiteTurn
+        self.materialBalance = materialBalance
+    }
+}
+
+#if compiler(>=6)
+extension BoardState: Sendable {}
+#endif
+
+
+extension BoardState: Equatable, Hashable {
+    public static func ==(lhs: BoardState, rhs: BoardState) -> Bool {
+        if lhs.pieces != rhs.pieces {
+            return false
+        }
+        if lhs.lastMoveFrom != rhs.lastMoveFrom {
+            return false
+        }
+        if lhs.lastMoveTo != rhs.lastMoveTo {
+            return false
+        }
+        if lhs.isWhiteTurn != rhs.isWhiteTurn {
+            return false
+        }
+        if lhs.materialBalance != rhs.materialBalance {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(pieces)
+        hasher.combine(lastMoveFrom)
+        hasher.combine(lastMoveTo)
+        hasher.combine(isWhiteTurn)
+        hasher.combine(materialBalance)
+    }
+}
+
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBoardState: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BoardState {
+        return
+            try BoardState(
+                pieces: FfiConverterSequenceTypeBoardPiece.read(from: &buf), 
+                lastMoveFrom: FfiConverterOptionUInt8.read(from: &buf), 
+                lastMoveTo: FfiConverterOptionUInt8.read(from: &buf), 
+                isWhiteTurn: FfiConverterBool.read(from: &buf), 
+                materialBalance: FfiConverterInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: BoardState, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeBoardPiece.write(value.pieces, into: &buf)
+        FfiConverterOptionUInt8.write(value.lastMoveFrom, into: &buf)
+        FfiConverterOptionUInt8.write(value.lastMoveTo, into: &buf)
+        FfiConverterBool.write(value.isWhiteTurn, into: &buf)
+        FfiConverterInt32.write(value.materialBalance, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBoardState_lift(_ buf: RustBuffer) throws -> BoardState {
+    return try FfiConverterTypeBoardState.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBoardState_lower(_ value: BoardState) -> RustBuffer {
+    return FfiConverterTypeBoardState.lower(value)
+}
+
+
+/**
  * Result of commentary for a single move, FFI-safe
  */
 public struct CommentaryResult {
@@ -891,6 +1179,119 @@ public func FfiConverterTypeCommentaryResult_lower(_ value: CommentaryResult) ->
     return FfiConverterTypeCommentaryResult.lower(value)
 }
 
+
+/**
+ * A move in the move list, FFI-safe
+ */
+public struct MoveListEntry {
+    public var san: String
+    public var moveNumber: UInt32
+    public var isWhite: Bool
+    public var trigger: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(san: String, moveNumber: UInt32, isWhite: Bool, trigger: String) {
+        self.san = san
+        self.moveNumber = moveNumber
+        self.isWhite = isWhite
+        self.trigger = trigger
+    }
+}
+
+#if compiler(>=6)
+extension MoveListEntry: Sendable {}
+#endif
+
+
+extension MoveListEntry: Equatable, Hashable {
+    public static func ==(lhs: MoveListEntry, rhs: MoveListEntry) -> Bool {
+        if lhs.san != rhs.san {
+            return false
+        }
+        if lhs.moveNumber != rhs.moveNumber {
+            return false
+        }
+        if lhs.isWhite != rhs.isWhite {
+            return false
+        }
+        if lhs.trigger != rhs.trigger {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(san)
+        hasher.combine(moveNumber)
+        hasher.combine(isWhite)
+        hasher.combine(trigger)
+    }
+}
+
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMoveListEntry: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MoveListEntry {
+        return
+            try MoveListEntry(
+                san: FfiConverterString.read(from: &buf), 
+                moveNumber: FfiConverterUInt32.read(from: &buf), 
+                isWhite: FfiConverterBool.read(from: &buf), 
+                trigger: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MoveListEntry, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.san, into: &buf)
+        FfiConverterUInt32.write(value.moveNumber, into: &buf)
+        FfiConverterBool.write(value.isWhite, into: &buf)
+        FfiConverterString.write(value.trigger, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMoveListEntry_lift(_ buf: RustBuffer) throws -> MoveListEntry {
+    return try FfiConverterTypeMoveListEntry.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMoveListEntry_lower(_ value: MoveListEntry) -> RustBuffer {
+    return FfiConverterTypeMoveListEntry.lower(value)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionUInt8: FfiConverterRustBuffer {
+    typealias SwiftType = UInt8?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterUInt8.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterUInt8.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
@@ -912,6 +1313,31 @@ fileprivate struct FfiConverterOptionTypeCommentaryResult: FfiConverterRustBuffe
         case 1: return try FfiConverterTypeCommentaryResult.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeBoardPiece: FfiConverterRustBuffer {
+    typealias SwiftType = [BoardPiece]
+
+    public static func write(_ value: [BoardPiece], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeBoardPiece.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [BoardPiece] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [BoardPiece]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeBoardPiece.read(from: &buf))
+        }
+        return seq
     }
 }
 
@@ -940,6 +1366,31 @@ fileprivate struct FfiConverterSequenceTypeCommentaryResult: FfiConverterRustBuf
     }
 }
 
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeMoveListEntry: FfiConverterRustBuffer {
+    typealias SwiftType = [MoveListEntry]
+
+    public static func write(_ value: [MoveListEntry], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeMoveListEntry.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [MoveListEntry] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [MoveListEntry]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeMoveListEntry.read(from: &buf))
+        }
+        return seq
+    }
+}
+
 private enum InitializationResult {
     case ok
     case contractVersionMismatch
@@ -956,6 +1407,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.contractVersionMismatch
     }
     if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_fen() != 13135) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_get_board() != 27846) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_get_move_list() != 53657) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_immortal_game_pgn() != 11683) {

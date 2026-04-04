@@ -10,6 +10,12 @@ class GameViewModel: ObservableObject {
     @Published var voicePack: String = "pirate"
     @Published var playbackSpeed: Double = 1.5  // seconds between moves
     @Published var gameOver = false
+    @Published var boardState: BoardState = BoardState(
+        pieces: [], lastMoveFrom: nil, lastMoveTo: nil,
+        isWhiteTurn: true, materialBalance: 0
+    )
+    @Published var moveList: [MoveListEntry] = []
+    @Published var boardFlipped = false
 
     let speechEngine = SpeechEngine()
 
@@ -20,6 +26,7 @@ class GameViewModel: ObservableObject {
 
     init() {
         engine = ChessnutzEngine(voicePack: "pirate")
+        boardState = engine.getBoard()
     }
 
     /// Load the Immortal Game and start playback.
@@ -58,6 +65,8 @@ class GameViewModel: ObservableObject {
         moveIndex = 0
         currentMoveNumber = 0
         gameOver = false
+        boardState = engine.getBoard()
+        moveList = []
     }
 
     /// Switch voice pack personality.
@@ -95,6 +104,10 @@ class GameViewModel: ObservableObject {
         currentMoveNumber = engine.moveNumber()
 
         if let result = engine.playSan(san: san) {
+            // Update board after the move
+            boardState = engine.getBoard()
+            moveList = engine.getMoveList()
+
             let line = CommentaryDisplayLine(
                 id: commentaryLines.count,
                 san: result.san,
@@ -112,7 +125,9 @@ class GameViewModel: ObservableObject {
                 }
             }
         } else {
-            // No commentary (silence) — schedule next move immediately
+            // No commentary (silence) — update board and schedule next move
+            boardState = engine.getBoard()
+            moveList = engine.getMoveList()
             scheduleNextMove()
         }
 
