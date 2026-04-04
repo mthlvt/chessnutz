@@ -43,6 +43,7 @@ secrets.toml
 
 # Claude Code
 .claude/
+!.claude/plan.md
 
 # IDE
 *.swp
