@@ -15,15 +15,17 @@ fn main() -> Result<()> {
     let args: Vec<String> = env::args().collect();
     let opts = parse_args(&args);
 
-    let templates = match opts.voice_pack.as_str() {
-        "pirate" => builtin_pirate_en(),
-        "broadcaster" => builtin_broadcaster_en(),
-        "zen" => builtin_zen_en(),
-        other => {
-            eprintln!("Unknown voice pack: {other}. Using pirate.");
-            builtin_pirate_en()
-        }
-    };
+    // Lichess live mode
+    if let Some(ref game_id) = opts.lichess_game {
+        return run_lichess_live(&opts, game_id);
+    }
+
+    // PGN replay mode
+    run_pgn_replay(&opts)
+}
+
+fn run_pgn_replay(opts: &CliOpts) -> Result<()> {
+    let templates = load_templates(&opts.voice_pack);
 
     println!("=== Chessnutz Commentary ===");
     println!("Voice pack: {}", opts.voice_pack);
@@ -32,9 +34,8 @@ fn main() -> Result<()> {
     }
     println!();
 
-    // Set up voice synthesizer if speaking
     let voice = if opts.speak {
-        Some(init_voice(&opts)?)
+        Some(init_voice(opts)?)
     } else {
         None
     };
@@ -52,7 +53,6 @@ fn main() -> Result<()> {
     let mut commentary_engine = CommentaryEngine::new(templates);
     let mut game = Game::new(MoveSource::Pgn);
     let moves = parse_movetext(&opts.movetext);
-
     let mut all_audio: Vec<f32> = Vec::new();
 
     for (i, san) in moves.iter().enumerate() {
@@ -68,57 +68,314 @@ fn main() -> Result<()> {
         let side = if i % 2 == 0 { "." } else { "..." };
         let move_label = format!("{move_num}{side} {san}");
 
-        match commentary_engine.comment(&game, &recorded, None, None) {
-            Some(line) => {
-                println!("  {move_label:>12}  [{:?}] {}", line.trigger, line.text);
+        handle_commentary(
+            &mut commentary_engine,
+            &game,
+            &recorded,
+            &move_label,
+            &voice,
+            &mut streaming_player,
+            &mut all_audio,
+        );
+    }
 
-                // Generate and play/save voice
-                if let Some(ref synth) = voice {
-                    let start = Instant::now();
-                    match &mut streaming_player {
-                        Some(player) => {
-                            // Stream to speaker
-                            match synth.generate_stream(&line.text) {
-                                Ok(stream) => {
-                                    for chunk in stream {
-                                        match chunk {
-                                            Ok(samples) => player.feed(&samples),
-                                            Err(e) => {
-                                                eprintln!("  TTS stream error: {e}");
-                                                break;
-                                            }
-                                        }
-                                    }
-                                    let elapsed = start.elapsed();
-                                    println!("  {:>12}  (spoke in {elapsed:.0?})", "");
-                                }
-                                Err(e) => eprintln!("  TTS error: {e}"),
+    finish_playback(&streaming_player, &voice, &all_audio, &opts.output_wav);
+
+    if game.is_game_over() {
+        if let Some(outcome) = game.outcome() {
+            println!("\nResult: {outcome}");
+        }
+    }
+
+    println!("\n=== {} moves played ===", moves.len());
+    Ok(())
+}
+
+fn run_lichess_live(opts: &CliOpts, game_id: &str) -> Result<()> {
+    let token = opts
+        .lichess_token
+        .clone()
+        .or_else(|| env::var("LICHESS_TOKEN").ok())
+        .ok_or_else(|| {
+            anyhow::anyhow!(
+                "Lichess token required. Set LICHESS_TOKEN env var or use --lichess-token"
+            )
+        })?;
+
+    let templates = load_templates(&opts.voice_pack);
+
+    println!("=== Chessnutz Live Commentary ===");
+    println!("Voice pack: {}", opts.voice_pack);
+    println!("Lichess game: {game_id}");
+    if opts.speak {
+        println!("Voice output: enabled (TTS voice: {})", opts.tts_voice);
+    }
+    println!();
+
+    let voice = if opts.speak {
+        Some(init_voice(opts)?)
+    } else {
+        None
+    };
+
+    let mut streaming_player = if opts.speak {
+        let player = chessnutz_voice::StreamingPlayer::new(
+            voice.as_ref().unwrap().sample_rate(),
+        )
+        .map_err(|e| anyhow::anyhow!("Audio player: {e}"))?;
+        Some(player)
+    } else {
+        None
+    };
+
+    let rt = tokio::runtime::Runtime::new()?;
+    rt.block_on(async {
+        let config = chessnutz_api::LichessConfig::new(token);
+        let client = chessnutz_api::LichessClient::new(config);
+
+        println!("Connecting to Lichess...");
+        let mut rx = client
+            .stream_game(game_id)
+            .await
+            .map_err(|e| anyhow::anyhow!("Lichess stream: {e}"))?;
+
+        let mut commentary_engine = CommentaryEngine::new(templates);
+        let mut game = Game::new(MoveSource::Lichess);
+        let mut all_audio: Vec<f32> = Vec::new();
+        let mut processed_ply = 0usize;
+
+        println!("Connected! Waiting for moves...\n");
+
+        while let Some(event) = rx.recv().await {
+            match event {
+                chessnutz_api::LichessEvent::GameFull {
+                    white,
+                    black,
+                    moves,
+                    rated,
+                    ..
+                } => {
+                    println!(
+                        "  {} ({}) vs {} ({}) {}",
+                        white.name,
+                        white.rating.map_or("?".to_string(), |r| r.to_string()),
+                        black.name,
+                        black.rating.map_or("?".to_string(), |r| r.to_string()),
+                        if rated { "[rated]" } else { "[casual]" }
+                    );
+                    println!();
+
+                    // Replay existing moves
+                    for uci in &moves {
+                        let recorded = match game.play_uci(uci) {
+                            Ok(r) => r,
+                            Err(e) => {
+                                eprintln!("Error replaying move '{uci}': {e}");
+                                continue;
                             }
+                        };
+                        processed_ply += 1;
+
+                        let move_label = format!(
+                            "{}{}{}",
+                            recorded.ply / 2 + 1,
+                            if recorded.ply % 2 == 0 { ". " } else { "..." },
+                            recorded.san
+                        );
+
+                        handle_commentary(
+                            &mut commentary_engine,
+                            &game,
+                            &recorded,
+                            &move_label,
+                            &voice,
+                            &mut streaming_player,
+                            &mut all_audio,
+                        );
+                    }
+
+                    if !moves.is_empty() {
+                        println!("  --- caught up to move {} ---\n", game.move_number());
+                    }
+                }
+
+                chessnutz_api::LichessEvent::MovePlayed {
+                    all_moves,
+                    clock,
+                    ..
+                } => {
+                    // Process only new moves
+                    for uci in all_moves.iter().skip(processed_ply) {
+                        let recorded = match game.play_uci(uci) {
+                            Ok(r) => r,
+                            Err(e) => {
+                                eprintln!("Error playing move '{uci}': {e}");
+                                continue;
+                            }
+                        };
+                        processed_ply += 1;
+
+                        let clock_secs = clock.map(|c| {
+                            let ms = if recorded.ply % 2 == 0 {
+                                c.white_ms
+                            } else {
+                                c.black_ms
+                            };
+                            (ms / 1000) as u32
+                        });
+
+                        let move_label = format!(
+                            "{}{}{}",
+                            recorded.ply / 2 + 1,
+                            if recorded.ply % 2 == 0 { ". " } else { "..." },
+                            recorded.san
+                        );
+
+                        // Print clock info
+                        if let Some(c) = clock {
+                            let wtime = format_clock(c.white_ms);
+                            let btime = format_clock(c.black_ms);
+                            print!("  [{wtime} | {btime}] ");
                         }
-                        None => {
-                            // Collect for WAV output
-                            match synth.generate(&line.text) {
-                                Ok(samples) => {
-                                    all_audio.extend_from_slice(&samples);
-                                    // Add a short silence between lines (0.3s)
-                                    let silence_samples =
-                                        (synth.sample_rate() as f32 * 0.3) as usize;
-                                    all_audio.extend(std::iter::repeat_n(0.0f32, silence_samples));
+
+                        handle_commentary_with_clock(
+                            &mut commentary_engine,
+                            &game,
+                            &recorded,
+                            &move_label,
+                            clock_secs,
+                            &voice,
+                            &mut streaming_player,
+                            &mut all_audio,
+                        );
+                    }
+                }
+
+                chessnutz_api::LichessEvent::GameEnd { status, winner } => {
+                    println!("\n  Game ended: {status}");
+                    if let Some(w) = winner {
+                        println!("  Winner: {w}");
+                    }
+                    break;
+                }
+
+                chessnutz_api::LichessEvent::Error(e) => {
+                    eprintln!("\n  Stream error: {e}");
+                    break;
+                }
+
+                _ => {}
+            }
+        }
+
+        // Wait for any remaining audio
+        if let Some(player) = streaming_player.as_ref() {
+            player.finish();
+        }
+
+        println!("\n=== {} moves played (live) ===", processed_ply);
+        Ok::<_, anyhow::Error>(())
+    })?;
+
+    Ok(())
+}
+
+fn format_clock(ms: u64) -> String {
+    let total_secs = ms / 1000;
+    let mins = total_secs / 60;
+    let secs = total_secs % 60;
+    format!("{mins}:{secs:02}")
+}
+
+fn load_templates(voice_pack: &str) -> chessnutz_commentary::TemplatePack {
+    match voice_pack {
+        "pirate" => builtin_pirate_en(),
+        "broadcaster" => builtin_broadcaster_en(),
+        "zen" => builtin_zen_en(),
+        other => {
+            eprintln!("Unknown voice pack: {other}. Using pirate.");
+            builtin_pirate_en()
+        }
+    }
+}
+
+fn handle_commentary(
+    commentary: &mut CommentaryEngine,
+    game: &Game,
+    recorded: &chessnutz_core::RecordedMove,
+    move_label: &str,
+    voice: &Option<chessnutz_voice::VoiceSynthesizer>,
+    streaming_player: &mut Option<chessnutz_voice::StreamingPlayer>,
+    all_audio: &mut Vec<f32>,
+) {
+    handle_commentary_with_clock(
+        commentary,
+        game,
+        recorded,
+        move_label,
+        None,
+        voice,
+        streaming_player,
+        all_audio,
+    );
+}
+
+fn handle_commentary_with_clock(
+    commentary: &mut CommentaryEngine,
+    game: &Game,
+    recorded: &chessnutz_core::RecordedMove,
+    move_label: &str,
+    clock_secs: Option<u32>,
+    voice: &Option<chessnutz_voice::VoiceSynthesizer>,
+    streaming_player: &mut Option<chessnutz_voice::StreamingPlayer>,
+    all_audio: &mut Vec<f32>,
+) {
+    match commentary.comment(game, recorded, None, clock_secs) {
+        Some(line) => {
+            println!("{move_label:>14}  [{:?}] {}", line.trigger, line.text);
+
+            if let Some(synth) = voice.as_ref() {
+                let start = Instant::now();
+                match streaming_player {
+                    Some(player) => match synth.generate_stream(&line.text) {
+                        Ok(stream) => {
+                            for chunk in stream {
+                                match chunk {
+                                    Ok(samples) => player.feed(&samples),
+                                    Err(e) => {
+                                        eprintln!("  TTS error: {e}");
+                                        break;
+                                    }
                                 }
-                                Err(e) => eprintln!("  TTS error: {e}"),
                             }
+                            let elapsed = start.elapsed();
+                            println!("{:>14}  (spoke in {elapsed:.0?})", "");
+                        }
+                        Err(e) => eprintln!("  TTS error: {e}"),
+                    },
+                    None => {
+                        if let Ok(samples) = synth.generate(&line.text) {
+                            all_audio.extend_from_slice(&samples);
+                            let silence = (synth.sample_rate() as f32 * 0.3) as usize;
+                            all_audio.extend(std::iter::repeat_n(0.0f32, silence));
                         }
                     }
                 }
             }
-            None => {
-                println!("  {move_label:>12}  (silence)");
-            }
+        }
+        None => {
+            println!("{move_label:>14}  (silence)");
         }
     }
+}
 
-    // Wait for playback to finish
-    if let Some(ref player) = streaming_player {
+fn finish_playback(
+    streaming_player: &Option<chessnutz_voice::StreamingPlayer>,
+    voice: &Option<chessnutz_voice::VoiceSynthesizer>,
+    all_audio: &[f32],
+    output_wav: &Option<PathBuf>,
+) {
+    if let Some(player) = streaming_player.as_ref() {
         player.finish();
         println!(
             "\nPlayback complete ({:.1}s of audio)",
@@ -126,35 +383,23 @@ fn main() -> Result<()> {
         );
     }
 
-    // Save WAV if requested
-    if let Some(ref wav_path) = opts.output_wav {
+    if let Some(wav_path) = output_wav {
         if !all_audio.is_empty() {
             let sample_rate = voice.as_ref().unwrap().sample_rate();
-            chessnutz_voice::write_wav(wav_path.as_ref(), &all_audio, sample_rate)
-                .map_err(|e| anyhow::anyhow!("WAV write: {e}"))?;
-            println!(
-                "\nSaved {:.1}s of audio to {}",
-                all_audio.len() as f32 / voice.as_ref().unwrap().sample_rate() as f32,
-                wav_path.display()
-            );
+            if let Err(e) = chessnutz_voice::write_wav(wav_path.as_ref(), all_audio, sample_rate) {
+                eprintln!("WAV write error: {e}");
+            } else {
+                println!(
+                    "\nSaved {:.1}s of audio to {}",
+                    all_audio.len() as f32 / sample_rate as f32,
+                    wav_path.display()
+                );
+            }
         }
     }
-
-    if game.is_game_over() {
-        println!();
-        if let Some(outcome) = game.outcome() {
-            println!("Result: {outcome}");
-        }
-    }
-
-    println!("\n=== {} moves played ===", moves.len());
-
-    Ok(())
 }
 
-fn init_voice(
-    opts: &CliOpts,
-) -> Result<chessnutz_voice::VoiceSynthesizer> {
+fn init_voice(opts: &CliOpts) -> Result<chessnutz_voice::VoiceSynthesizer> {
     println!("Loading TTS model (first run downloads ~200MB)...");
     let config = chessnutz_voice::VoiceConfig::default();
     let mut synth = chessnutz_voice::VoiceSynthesizer::new(&config)
@@ -175,6 +420,8 @@ struct CliOpts {
     speak: bool,
     tts_voice: String,
     output_wav: Option<PathBuf>,
+    lichess_game: Option<String>,
+    lichess_token: Option<String>,
 }
 
 fn parse_args(args: &[String]) -> CliOpts {
@@ -189,6 +436,8 @@ fn parse_args(args: &[String]) -> CliOpts {
         speak: false,
         tts_voice: "alba".to_string(),
         output_wav: None,
+        lichess_game: None,
+        lichess_token: None,
     };
 
     let mut i = 1;
@@ -209,7 +458,7 @@ fn parse_args(args: &[String]) -> CliOpts {
             "--output-wav" | "-o" => {
                 if i + 1 < args.len() {
                     opts.output_wav = Some(PathBuf::from(&args[i + 1]));
-                    opts.speak = true; // implies speak
+                    opts.speak = true;
                     i += 2;
                 } else {
                     i += 1;
@@ -223,12 +472,27 @@ fn parse_args(args: &[String]) -> CliOpts {
                     i += 1;
                 }
             }
+            "--lichess" | "-l" => {
+                if i + 1 < args.len() {
+                    opts.lichess_game = Some(args[i + 1].clone());
+                    i += 2;
+                } else {
+                    i += 1;
+                }
+            }
+            "--lichess-token" | "-lt" => {
+                if i + 1 < args.len() {
+                    opts.lichess_token = Some(args[i + 1].clone());
+                    i += 2;
+                } else {
+                    i += 1;
+                }
+            }
             "--help" | "-h" => {
                 print_usage();
                 std::process::exit(0);
             }
             arg if !arg.starts_with('-') => {
-                // Positional: movetext or file path
                 if std::path::Path::new(arg).exists() {
                     opts.movetext = fs::read_to_string(arg)
                         .unwrap_or_else(|_| default_pgn.to_string());
@@ -250,17 +514,21 @@ fn parse_args(args: &[String]) -> CliOpts {
 fn print_usage() {
     eprintln!("Usage: chessnutz [OPTIONS] [MOVETEXT_OR_FILE]");
     eprintln!();
+    eprintln!("Modes:");
+    eprintln!("  (default)                    Replay PGN with commentary");
+    eprintln!("  --lichess, -l GAME_ID        Live commentary on a Lichess game");
+    eprintln!();
     eprintln!("Options:");
-    eprintln!("  --speak, -s              Enable spoken commentary");
-    eprintln!("  --voice-pack, -vp NAME   Commentary personality (pirate, broadcaster, zen)");
-    eprintln!("  --tts-voice, -tv NAME    TTS voice (alba, marius, jean, fantine, cosette)");
-    eprintln!("  --output-wav, -o PATH    Save spoken audio to WAV file (implies --speak)");
-    eprintln!("  --help, -h               Show this help");
+    eprintln!("  --speak, -s                  Enable spoken commentary");
+    eprintln!("  --voice-pack, -vp NAME       Commentary personality (pirate, broadcaster, zen)");
+    eprintln!("  --tts-voice, -tv NAME        TTS voice (alba, marius, jean)");
+    eprintln!("  --output-wav, -o PATH        Save spoken audio to WAV (implies --speak)");
+    eprintln!("  --lichess-token, -lt TOKEN   Lichess API token (or set LICHESS_TOKEN)");
+    eprintln!("  --help, -h                   Show this help");
     eprintln!();
     eprintln!("Examples:");
-    eprintln!("  chessnutz                                          # Text-only, pirate, Immortal Game");
-    eprintln!("  chessnutz --speak                                  # Spoken pirate commentary");
-    eprintln!("  chessnutz --speak --voice-pack zen --tts-voice jean # Zen master with Jean's voice");
-    eprintln!("  chessnutz --output-wav game.wav                    # Save to WAV file");
-    eprintln!("  chessnutz \"1. e4 e5 2. Nf3 Nc6\" --speak            # Custom moves, spoken");
+    eprintln!("  chessnutz                                        # Pirate narrates Immortal Game");
+    eprintln!("  chessnutz --speak --voice-pack zen                # Spoken zen commentary");
+    eprintln!("  chessnutz --lichess abc123 --speak                # Live Lichess game, spoken");
+    eprintln!("  chessnutz --lichess abc123 --voice-pack broadcaster  # Live broadcaster");
 }

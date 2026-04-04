@@ -15,6 +15,7 @@ chessnutz-engine = { path = "../engine" }
 chessnutz-commentary = { path = "../commentary" }
 chessnutz-opening-book = { path = "../opening-book" }
 chessnutz-voice = { path = "../voice" }
+chessnutz-api = { path = "../api" }
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true

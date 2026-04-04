@@ -1,4 +1,4 @@
-use shakmaty::{san::SanPlus, Color, Move, Outcome, Position};
+use shakmaty::{san::SanPlus, uci::UciMove, Color, Move, Outcome, Position};
 
 use crate::position::{PositionError, TrackedPosition};
 use crate::types::{ClockState, GamePhase, MoveEvent, MoveSource};
@@ -133,6 +133,15 @@ impl Game {
 
         self.history.push(recorded.clone());
         Ok(recorded)
+    }
+
+    /// Apply a UCI move string (e.g., "e2e4", "g1f3", "e1g1")
+    pub fn play_uci(&mut self, uci_str: &str) -> Result<RecordedMove, PositionError> {
+        let uci: UciMove = uci_str.parse().map_err(|_| PositionError::InvalidSan)?;
+        let mv = uci
+            .to_move(self.position.inner())
+            .map_err(|_| PositionError::IllegalMove)?;
+        self.play_move(&mv)
     }
 
     /// Convert a MoveEvent into a recorded move

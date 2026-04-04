@@ -4,7 +4,7 @@ use serde::Deserialize;
 use tokio::sync::mpsc;
 use tracing::{debug, info, warn};
 
-use chessnutz_core::{ClockState, MoveSource};
+use chessnutz_core::ClockState;
 
 /// Configuration for the Lichess API client
 #[derive(Debug, Clone)]
@@ -75,22 +75,13 @@ pub struct LichessClient {
 // --- Raw NDJSON types for deserialization ---
 
 #[derive(Debug, Deserialize)]
-struct NdGameFull {
-    id: Option<String>,
-    white: Option<NdPlayer>,
-    black: Option<NdPlayer>,
-    #[serde(rename = "initialFen")]
-    initial_fen: Option<String>,
-    rated: Option<bool>,
-    state: Option<NdGameState>,
-}
-
-#[derive(Debug, Deserialize)]
 struct NdGameState {
     moves: Option<String>,
     wtime: Option<u64>,
     btime: Option<u64>,
+    #[allow(dead_code)]
     status: Option<String>,
+    #[allow(dead_code)]
     winner: Option<String>,
 }
 

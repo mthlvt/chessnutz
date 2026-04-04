@@ -1,7 +1,7 @@
 use chessnutz_commentary::templates::{builtin_broadcaster_en, builtin_pirate_en, builtin_zen_en};
 use chessnutz_commentary::CommentaryEngine;
 use chessnutz_core::game::parse_movetext;
-use chessnutz_core::{Color, Game, MoveSource, Position, Role};
+use chessnutz_core::{Color, Game, MoveSource, Role};
 use std::sync::Mutex;
 
 uniffi::setup_scaffolding!();
