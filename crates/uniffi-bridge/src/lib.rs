@@ -88,9 +88,9 @@ impl ChessnutzEngine {
     #[uniffi::constructor]
     pub fn new(voice_pack: String) -> Self {
         let templates = match voice_pack.as_str() {
-            "broadcaster" => builtin_broadcaster_en(),
+            "pirate" => builtin_pirate_en(),
             "zen" => builtin_zen_en(),
-            _ => builtin_pirate_en(),
+            _ => builtin_broadcaster_en(),
         };
 
         Self {
@@ -178,12 +178,19 @@ impl ChessnutzEngine {
     pub fn set_voice_pack(&self, voice_pack: String) {
         let mut inner = self.inner.lock().unwrap();
         let templates = match voice_pack.as_str() {
-            "broadcaster" => builtin_broadcaster_en(),
+            "pirate" => builtin_pirate_en(),
             "zen" => builtin_zen_en(),
-            _ => builtin_pirate_en(),
+            _ => builtin_broadcaster_en(),
         };
         inner.commentary.set_templates(templates);
         inner.voice_pack = voice_pack;
+    }
+
+    /// Get a random line from the current voice pack by template key.
+    /// Used for non-move commentary like hesitation or illegal move banter.
+    pub fn random_line(&self, key: String) -> Option<String> {
+        let mut inner = self.inner.lock().unwrap();
+        inner.commentary.random_line(&key)
     }
 
     /// Get current position as FEN string.
@@ -365,7 +372,7 @@ impl BleBridge {
         let now = Instant::now();
 
         if let Some(prev) = &inner.prev_state {
-            let (emptied, filled) = board.diff(prev);
+            let (emptied, filled, changed) = board.diff(prev);
 
             // Piece lifted: a square became empty
             for sq in &emptied {
@@ -376,6 +383,13 @@ impl BleBridge {
 
             // Piece placed: a square became occupied
             for sq in &filled {
+                let square = Square::new(*sq as u32);
+                inner.debouncer.feed(BoardEvent::PiecePlaced(square), now);
+            }
+
+            // Piece changed: immediate capture replacement (different piece on same square).
+            // Treat as a PiecePlaced — the source square will appear in emptied.
+            for sq in &changed {
                 let square = Square::new(*sq as u32);
                 inner.debouncer.feed(BoardEvent::PiecePlaced(square), now);
             }

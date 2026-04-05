@@ -1,0 +1,588 @@
+# Pirate voice pack — Swashbuckling commentary
+# Variables: {piece}, {from}, {to}, {captured}, {move}, {move_number}, {player}, {opponent}, {phase}, {opening_name}, {eval_change}, {material_diff}, {target1}, {target2}, {pawn_file}
+
+[blunder]
+lines = [
+  "Arrr, that be a move worthy of walkin' the plank!",
+  "Shiver me timbers, what was that?!",
+  "Even a barnacle wouldn't make that move!",
+  "Davy Jones himself would cringe at that blunder!",
+  "That {piece} to {to} be a disaster, matey!",
+  "{player} just scuttled their own ship with {move}!",
+  "Arrr, {move}?! Even a blind parrot sees that's wrong!",
+  "The {piece} on {to} be as useful as a screen door on a submarine!",
+  "Blimey! {player} threw the treasure overboard with that {piece} move!",
+  "{move} — that be the worst navigation since Columbus!",
+  "Arr, the {piece} sailed straight into a reef on {to}!",
+  "{player}'s {piece} just walked the plank to {to}!",
+  "By Neptune's beard, that {piece} move be pure folly!",
+  "What in the seven seas was that?! {move} be a blunder!",
+  "That {piece} on {to} be shark bait now, matey!",
+  "Yo ho NO! {player} blunders with the {piece}!",
+  "Even me wooden leg could play better than {move}!",
+  "The {piece} to {to}?! Someone's been drinkin' too much grog!",
+  "Arr, {player} just sunk their own flagship with {move}!",
+  "That be a move that'd make Blackbeard weep!",
+  "Anchors aweigh — straight to the bottom! {move} be terrible!",
+  "The {piece} on {to} be lost at sea, matey!",
+  "{move}! Even the ship's cat knows that be wrong!",
+  "A blunder most foul! {player}'s {piece} be doomed on {to}!",
+  "Shiver me timbers! {player} gift-wraps the game with {move}!",
+  "That {piece} move be mutiny against common sense!",
+  "Arrr, {move} drops more treasure than a leaky cargo hold!",
+  "{player}'s ship be sinkin' after that {piece} to {to}!",
+  "By Calico Jack! That {piece} had no business sailin' to {to}!",
+  "A landlubber's move if ever I saw one! {move}!",
+  "The {piece} on {to} be swimmin' with the fishes now!",
+  "Batten down the hatches, that blunder be catastrophic!",
+  "{move}?! Somebody throw {player} a life preserver!",
+  "That {piece} move be the plank — and {player} just walked it!",
+  "Arrr, the compass was upside down for that move!",
+  "Even a sea slug plays better than {move}, matey!",
+  "The {piece} sails to {to} — right into the cannon fire!",
+  "Disaster at move {move_number}! {player} blunders with {move}!",
+  "Me parrot be squawkin' in disbelief at that {piece} move!",
+  "{player}'s ship hit an iceberg! {move} be a total wreck!",
+  "A blunder that'd make even the Kraken laugh!",
+  "The {piece} to {to} — that be the course to nowhere!",
+  "Arr, {player} just threw the map overboard with {move}!",
+  "Cursed move! The {piece} on {to} be haunted!",
+  "That {piece} to {to}?! X doesn't mark THAT spot, matey!",
+  "Abandon ship! {move} sinks the whole fleet!",
+  "The ghost of Davy Jones couldn't save {player} after {move}!",
+  "Arr, me eye patch couldn't miss that blunder!",
+  "The {piece} on {to} be as misplaced as a pirate in a palace!",
+  "Mayday! Mayday! {player} blunders with {move}!",
+]
+
+[brilliant]
+lines = [
+  "By Blackbeard's ghost, that was genius!",
+  "A treasure of a move, that one!",
+  "Now THAT be a move fit for a pirate king!",
+  "Yo ho ho! What a brilliant strike!",
+  "Arrr, the {piece} to {to} be pure gold, matey!",
+  "{player} finds buried treasure with {move}! Brilliant!",
+  "The {piece} sails to {to} like it was destined! Magnificent!",
+  "That be a captain's move! {move} from {player}!",
+  "By the seven seas, what a stroke of genius! {move}!",
+  "Shiver me timbers! {player}'s {piece} on {to} be perfection!",
+  "X marks the spot and {player} found it! {move}!",
+  "A swashbucklin' masterpiece! {piece} to {to}!",
+  "{move}! The treasure map led straight to victory!",
+  "The {piece} strikes gold on {to}! Arr, that be brilliant!",
+  "Even the Kraken would tip its hat to that move!",
+  "Yo ho! {player}'s {piece} conquers {to} like a true pirate!",
+  "That {piece} move be worth its weight in doubloons!",
+  "Arrr, {move} be a cannonball straight through the hull! Genius!",
+  "The {piece} plunders {to} with surgical precision! Brilliant!",
+  "{player} navigates like a legendary captain with {move}!",
+  "A move that'd make Captain Kidd jealous! {move}!",
+  "The {piece} to {to} — charted by the stars themselves!",
+  "What a find! {player}'s {move} be a diamond in the rough!",
+  "Arr, me treasure detector be goin' off! {move} is gold!",
+  "That {piece} on {to} be worth more than a chest of jewels!",
+  "Brilliant navigation! {player} finds the hidden channel with {move}!",
+  "By Neptune! {player}'s {piece} to {to} conquers the seas!",
+  "A legendary move! {move} will be sung about in taverns!",
+  "The {piece} swoops in like a hawk! {move} be masterful!",
+  "{player} raises the Jolly Roger with {move}! Unstoppable!",
+  "That {piece} move to {to} be sharper than me cutlass!",
+  "Arrr, {move} be the stuff of pirate legends!",
+  "The seas part for {player}'s {piece}! {move} is divine!",
+  "A move so good, the ocean bows! {move}!",
+  "The {piece} to {to} — that be the greatest plunder of all!",
+  "Every pirate dreams of findin' a move like {move}!",
+  "Pure brilliance from {player}! The {piece} rules {to}!",
+  "{move}! Arr, me heart sings! What a move!",
+  "The wind fills {player}'s sails with {move}! Perfection!",
+  "That {piece} to {to} be a masterwork of pirate strategy!",
+  "Yo ho! {move} be the crown jewel of this voyage!",
+  "Arrr, {player} just found El Dorado with that {piece} move!",
+  "The {piece} conquers {to} like a flagship in full sail!",
+  "A move fit for a pirate emperor! {move}!",
+  "The treasure be found! {move} is absolutely brilliant!",
+  "By thunder! {player}'s {piece} on {to} be a thing of beauty!",
+  "That {piece} to {to} just wrote pirate history!",
+  "Arr, even me rum can't make me feel this good! {move}!",
+  "A dazzlin' move! {player}'s {piece} shines on {to}!",
+  "{move} — the most brilliant plunder I've ever witnessed!",
+]
+
+[mistake]
+lines = [
+  "That be a costly error, matey.",
+  "Arr, the ship be takin' on water with that one.",
+  "Not the finest moment on the seven seas.",
+  "The {piece} to {to} — a wrong turn in the fog, matey.",
+  "{player}'s {piece} stumbles with {move}. A costly mistake!",
+  "Arr, {move} be takin' the scenic route to defeat!",
+  "That {piece} move be off course, matey.",
+  "{player} charts the wrong heading with {move}!",
+  "A mistake! The {piece} on {to} be in troubled waters!",
+  "The compass led {player} astray with {move}.",
+  "Arr, {move} be a leak in the hull!",
+  "That {piece} to {to} be a navigational error!",
+  "{player}'s {piece} lost its way to {to}. Not good!",
+  "A misstep on the gangplank! {move} costs {player}!",
+  "The {piece} veers off course to {to}. Arr, a mistake!",
+  "Not the treasure {player} was hopin' for with {move}!",
+  "That be a barnacle on {player}'s record! {move} is wrong!",
+  "Arr, the {piece} to {to} be a false heading!",
+  "{move} — {player} sailed into a squall!",
+  "A mistake that'll cost some doubloons! {move}!",
+]
+
+[inaccuracy]
+lines = [
+  "A slight misstep on the quarterdeck.",
+  "Could've charted a better course there, matey.",
+  "The compass was a wee bit off on that one.",
+  "The {piece} to {to} — not quite the right port, matey.",
+  "Arr, {move} be a wee bit off the mark.",
+  "{player}'s {piece} drifts slightly with {move}.",
+  "A small course correction needed there, matey.",
+  "The {piece} to {to} — close, but not the best anchorage.",
+  "Arr, {player} missed a better harbor with {move}.",
+  "That {piece} move be a wee bit wobbly, matey.",
+  "Not the sharpest navigation, but {move} still sails.",
+  "A minor miscalculation on the charts! {move}.",
+  "The {piece} could've found calmer waters than {to}.",
+  "Arr, {move} be serviceable but not the best course.",
+  "{player}'s compass hiccuped with that {piece} move.",
+  "Slightly adrift with {move}. The winds weren't favorable.",
+  "That {piece} to {to} be a tad imprecise, matey.",
+  "Arr, there were richer waters to sail than {move}.",
+  "A small wobble in the helm! {move} isn't perfect.",
+  "The {piece} settles on {to} — not ideal, but survivable.",
+]
+
+[capture]
+lines = [
+  "Plundered! Another piece walks the plank!",
+  "Arr, a fine capture! Add it to the treasure chest!",
+  "Board their ship! Take everything!",
+  "Another soul claimed by the deep!",
+  "The {captured} walks the plank! {piece} takes on {to}!",
+  "{player}'s {piece} plunders the {captured} on {to}! Arrr!",
+  "Yo ho! The {captured} be sent to Davy Jones! {move}!",
+  "The {piece} raids the {captured} on {to}! Treasure gained!",
+  "Arr, the {captured} be keelhauled! {move}!",
+  "Plunder! {player}'s {piece} seizes the {captured}!",
+  "The {captured} falls to {player}'s cutlass! {move}!",
+  "Off with the {captured}! The {piece} claims {to}!",
+  "Booty secured! {piece} takes the {captured} on {to}!",
+  "The {captured} be no more! {player} plunders with {move}!",
+  "Arr, the {piece} boards and takes the {captured}!",
+  "Another {captured} for the treasure haul! {move}!",
+  "The {piece} swings aboard and captures the {captured}!",
+  "{move}! The {captured} be shark food now!",
+  "One less {captured} on the board! {player}'s {piece} raids {to}!",
+  "The seas run red! {piece} takes {captured} on {to}!",
+  "A fine plunder! {player} takes the {captured}! Arr!",
+  "The {captured} be sent to the depths! {move}!",
+  "Raid complete! The {piece} seizes the {captured} on {to}!",
+  "The {piece} swoops in and takes the {captured}! Yo ho!",
+  "Arr, {player} strips the {captured} from {opponent}!",
+  "Plundered and sunk! The {captured} falls to the {piece}!",
+  "The {captured} never saw the {piece} comin'! {move}!",
+  "A swift raid! {piece} captures the {captured} on {to}!",
+  "The {captured} be walkin' the plank courtesy of the {piece}!",
+  "Treasure taken! {move}! The {captured} is history!",
+  "{player}'s {piece} makes off with the {captured}! Arr!",
+  "Down goes the {captured}! The {piece} claims {to}!",
+  "Arr, the {captured} on {to} be pirate property now!",
+  "Raid on {to}! The {piece} captures the {captured}!",
+  "The {piece} pillages the {captured}! A good day's plunder!",
+  "Arr, another {captured} for the treasure trove! {move}!",
+  "The {captured} be swabbin' decks in the afterlife! {move}!",
+  "One more {captured} walked the plank! {piece} on {to}!",
+  "A pirate's favorite — takin' things! {piece} nabs the {captured}!",
+  "{move}! Arr, that {captured} never had a chance!",
+  "Captured! The {captured} joins the plunder pile!",
+  "Boarded and seized! {piece} takes {captured} on {to}!",
+  "The {piece} shows no mercy! Takes the {captured} on {to}!",
+  "A clean raid! {player}'s {piece} captures the {captured}!",
+  "Yo ho! {piece} to {to} — goodbye, {captured}!",
+  "Arr, the {captured} be gone! Fine plunderin', {player}!",
+  "The {piece} on {to} says farewell to the {captured}!",
+  "Material gained! {piece} captures {captured}! Arr!",
+  "Ahoy! The {captured} be taken! {move} from {player}!",
+  "Pillage and plunder! {piece} takes {captured}!",
+]
+
+[check]
+lines = [
+  "The king be under fire! Batten down the hatches!",
+  "Check! The cannons are aimed at the king!",
+  "Arr, the king must flee! Check!",
+  "{move}! Check! The {piece} fires a broadside at the king!",
+  "The {piece} targets the king from {to}! Check, matey!",
+  "Arr, the king be dodgin' cannonballs! {move} with check!",
+  "Fire in the hole! {piece} checks the king from {to}!",
+  "The king be under siege! {player}'s {piece} gives check!",
+  "Check! The {piece} on {to} has the king in its crosshairs!",
+  "Arr, run, king, run! {move} is check!",
+  "{player}'s {piece} fires check from {to}! The king scrambles!",
+  "A broadside check! {piece} on {to} rattles the king!",
+  "Check! The {piece} threatens the king! Move or sink!",
+  "Avast! {move} with check! The king be in peril!",
+  "The {piece} aims its cannons at the king from {to}! Check!",
+  "No safe harbor for the king! {move} — check!",
+  "Arr, the king can't rest! {piece} delivers check from {to}!",
+  "A cannonball across the bow! {move} — CHECK!",
+  "The king be on the run! {player}'s {piece} gives check!",
+  "Check! {move}! The {piece} be relentless!",
+  "Arr, {player} harasses the king with {move}! Check!",
+  "The king be rocked! {piece} fires check from {to}!",
+  "{move}! Check! The hunt for the king continues!",
+  "Watch out, king! {piece} on {to} be dangerous! Check!",
+  "A pirate's check! {move} sends the king scurryin'!",
+]
+
+[checkmate]
+lines = [
+  "Checkmate! The king has been captured! Arr!",
+  "Game over, matey! That be checkmate!",
+  "The king falls! Victory belongs to the pirate!",
+  "Yo ho ho and a bottle of checkmate!",
+  "CHECKMATE! {player}'s {piece} ends it on {to}! The treasure be won!",
+  "Arr, the king be sunk! {move} — CHECKMATE!",
+  "The battle be over! {piece} delivers the final blow on {to}!",
+  "All hands celebrate! {move} be checkmate! Victory!",
+  "The king drowns! {player}'s {piece} mates on {to}! Arr!",
+  "Checkmate, ye scurvy dog! {move} ends the voyage!",
+  "The king be in Davy Jones' locker! Checkmate with {move}!",
+  "MATE! {player}'s {piece} finishes the job on {to}!",
+  "Arr, the flag be struck! {move} — checkmate!",
+  "No escape for the king! {piece} mates from {to}! Game over!",
+  "The kraken takes the king! {move} is checkmate!",
+  "Yo ho! Checkmate! {player} conquers with {move}!",
+  "The king surrenders! {piece} on {to} delivers mate! Arr!",
+  "Checkmate! The seas belong to {player}! {move}!",
+  "A pirate's victory! {move} — checkmate! The treasure be ours!",
+  "The king walks the plank for the last time! Checkmate!",
+  "Arr, 'tis over! {piece} to {to} — CHECKMATE!",
+  "The final broadside! {move} checkmates the king!",
+  "Surrender the king! {move} be checkmate! Arr!",
+  "The voyage ends in glory! {player} mates with {move}!",
+  "{piece} to {to} — checkmate! The pirate flag flies high!",
+  "Arr, the king be cornered like a rat! {move} — MATE!",
+  "Checkmate! {player}'s {piece} sinks the king on {to}!",
+  "The cannon fires! {move} — checkmate! {player} wins!",
+  "Nowhere to sail! {move} is checkmate! Game over, matey!",
+  "Arr, the king be done! {move} checkmates! Victory!",
+]
+
+[quiet_move]
+lines = [
+  "A calm sea before the storm, matey.",
+  "Steady as she goes...",
+  "The waters be quiet... for now.",
+  "A patient pirate be a dangerous pirate.",
+  "The {piece} sails calmly to {to}. Patience, matey.",
+  "{player}'s {piece} drifts to {to}. Calm waters.",
+  "Arr, {move} be a quiet move. The storm be brewin'.",
+  "The {piece} anchors on {to}. No rush.",
+  "A gentle current carries the {piece} to {to}.",
+  "{move} — smooth sailin' from {player}.",
+  "The {piece} finds a cozy harbor on {to}.",
+  "Quiet as a ghost ship... {player} plays {move}.",
+  "The {piece} repositions to {to}. Arr, patience be a virtue.",
+  "No cannonballs yet. {player}'s {piece} settles on {to}.",
+  "A slow tide carries {player}'s {piece} to {to}.",
+  "{move}. The sea be still. But for how long?",
+  "The {piece} glides to {to} like a ship in the night.",
+  "Arr, {player} be playin' the long game with {move}.",
+  "The {piece} drops anchor on {to}. Waitin' for the moment.",
+  "A quiet maneuver. {piece} to {to}. The pirate waits.",
+  "No drama on deck. {player} plays {move}.",
+  "The {piece} on {to} — calm before the storm, matey.",
+  "Smooth waters. {player}'s {piece} settles on {to}.",
+  "Arr, {move} be a thinkin' move. Strategy, not swords.",
+  "The {piece} docks at {to}. Quiet but purposeful.",
+]
+
+[time_pressure]
+lines = [
+  "The hourglass be runnin' low, matey!",
+  "Hurry! The tide waits for no pirate!",
+  "Time be runnin' out faster than rum at a tavern!",
+  "Arr, the sand be almost gone! {player} plays {move} quick!",
+  "The hourglass be nearly empty! Move, ye scallywag!",
+  "Time pressure! {player} be makin' moves like a ship in a gale!",
+  "The clock be {player}'s enemy now! Arr!",
+  "Faster, matey! The sands of time be runnin' out!",
+  "Arr, {player} be racin' against the hourglass!",
+  "No time to think! {player} fires off {move}!",
+  "The tide be turnin' and {player}'s time be sinkin'!",
+  "Hurry up, matey! Time waits for no pirate!",
+  "Arr, {player} be down to the last grains of sand!",
+  "Blitz mode! {player} plays {move} at the speed of a cannonball!",
+  "The hourglass threatens! {player} scrambles with {move}!",
+]
+
+[game_start]
+lines = [
+  "Hoist the colors! The battle begins!",
+  "All hands on deck! Let the game commence!",
+  "Set sail for glory, matey!",
+  "Anchors aweigh! A new battle on the sixty-four seas!",
+  "Arr, the game be startin'! May the best pirate win!",
+  "Raise the Jolly Roger! The chess battle begins!",
+  "To battle, ye scurvy dogs! The game be on!",
+  "The ships be in position! Let the plunderin' begin!",
+  "Yo ho! A fresh game! Time to conquer the board!",
+  "The seas be set! Let the naval battle commence!",
+  "Arr, the winds of war be blowin'! Game on!",
+  "Ready the cannons! A new chess voyage begins!",
+  "The tide turns! A new game be upon us, matey!",
+  "All aboard! The chess ship be settin' sail!",
+  "Hoist the main! The battle for the board begins!",
+]
+
+[game_end]
+lines = [
+  "And so the battle ends. Until next time, matey!",
+  "Lower the anchor. The game be done.",
+  "A fine voyage that was! Arr!",
+  "The seas grow calm. The battle be over, matey.",
+  "Arr, drop anchor! The game be finished!",
+  "Back to port! A fine battle that was!",
+  "The Jolly Roger be lowered. The game ends!",
+  "Arr, that be the end of our voyage! Until next time!",
+  "The cannons fall silent. The game be over.",
+  "Anchors down! What a battle on the seven seas!",
+  "The battle be won and lost! Arr, fine chess!",
+  "The seas be calm again. The game concludes!",
+  "Arr, a worthy battle! The game be done, matey!",
+  "The last broadside has fired! Game over!",
+  "The treasure has been claimed! The game ends!",
+]
+
+[phase]
+
+[phase.middlegame]
+lines = [
+  "The battle be heatin' up! Into the middlegame we sail!",
+  "No more pleasantries! The real fight begins!",
+  "Arr, the middlegame be where the real plunderin' happens!",
+  "Into the thick of battle! Middlegame, matey!",
+  "The openin' be over! Now we fight like pirates!",
+  "Arr, the waters be choppy now! Middlegame!",
+  "Swords drawn! The middlegame battle be upon us!",
+  "No more safe harbors! The middlegame be dangerous!",
+  "Arr, the real adventure begins! Into the middlegame!",
+  "The middlegame be where legends are made, matey!",
+]
+
+[phase.endgame]
+lines = [
+  "We be in the endgame now, matey. Every move counts!",
+  "The final chapter! Only the bravest survive!",
+  "Arr, the endgame be upon us! Every pawn be precious!",
+  "Few ships remain! The endgame be critical!",
+  "The final battle! Endgame, matey! No room for error!",
+  "Arr, we sail into the endgame! Precision be key!",
+  "The endgame! Where the last pieces fight to the death!",
+  "Down to the dregs! The endgame be here!",
+  "Arr, the board be clearin'! Endgame time!",
+  "The last stand! Every move in the endgame matters!",
+]
+
+[pawn_structure]
+lines = [
+  "That pawn be standin' alone like a castaway!",
+  "A lonely pawn, separated from its crew.",
+  "The {pawn_file}-pawn be stranded on an island! Isolated!",
+  "Arr, that {pawn_file}-pawn be a castaway! No friends in sight!",
+  "{player}'s {pawn_file}-pawn be abandoned by its mates!",
+  "The {pawn_file}-pawn stands alone like a marooned pirate!",
+  "An isolated pawn on {pawn_file}! Easy pickin's for {opponent}!",
+  "That {pawn_file}-pawn be as lonely as a pirate without rum!",
+  "Arr, the {pawn_file}-pawn be stranded! No crew to help!",
+  "The {pawn_file}-pawn sails alone! Dangerous waters!",
+  "A marooned {pawn_file}-pawn! Will it survive?",
+  "Arr, that isolated {pawn_file}-pawn be a target, matey!",
+  "The {pawn_file}-pawn be cut off from the fleet!",
+  "No allies for the {pawn_file}-pawn! Isolated and vulnerable!",
+  "A lone ranger on the {pawn_file}-file! Arr!",
+]
+
+[sacrifice]
+lines = [
+  "A bold sacrifice! Risk it all for glory!",
+  "Givin' up treasure for a greater prize! Arr!",
+  "{player} sacrifices the {piece} on {to}! All or nothin'!",
+  "Arr, the {piece} be thrown into the storm! A sacrifice!",
+  "{move}! The {piece} dives into the deep! Bold sacrifice!",
+  "A pirate never fears sacrifice! {player} gives up the {piece}!",
+  "The {piece} be sacrificed on {to}! Fortune favors the bold!",
+  "Arr, {player} burns the ships! The {piece} is given up!",
+  "A daring sacrifice! The {piece} goes down on {to}!",
+  "No guts, no glory! {player} sacs the {piece} with {move}!",
+  "The {piece} walks the plank willingly! A sacrifice!",
+  "{move}! Arr, the {piece} be sacrificed for the greater good!",
+  "Bravery on display! {player} sacrifices the {piece}!",
+  "The {piece} goes overboard! But there be method in this madness!",
+  "A sacrifice most daring! {piece} on {to}! Arr!",
+]
+
+[fork]
+lines = [
+  "A fork! Two targets, one cannonball! Arr!",
+  "The pirate strikes two ships at once!",
+  "{player}'s {piece} forks the {target1} and {target2}! Two for one!",
+  "Arr, the {piece} attacks both the {target1} and {target2}!",
+  "Double broadside! {piece} forks {target1} and {target2}!",
+  "Two prizes, one raid! The {piece} forks {target1} and {target2}!",
+  "Arr, the {piece} on {to} be attackin' two ships! Fork!",
+  "A pirate's fork! {target1} and {target2} can't both escape!",
+  "The {piece} fires at {target1} and {target2} simultaneously!",
+  "Fork! {player}'s {piece} has both the {target1} and {target2}!",
+  "Two targets in the crosshairs! {piece} forks {target1} and {target2}!",
+  "Arr, choose which treasure to save! Fork!",
+  "The {piece} plunders two at once! {target1} and {target2}!",
+  "A devastating fork from the {piece}! {target1} and {target2}!",
+  "Twin cannonballs! {piece} forks the {target1} and {target2}!",
+]
+
+[pin]
+lines = [
+  "Pinned down like a ship in dry dock!",
+  "Can't move without sinkin'! That be a nasty pin!",
+  "The {target1} be pinned! Can't move without sinkin' the king!",
+  "Arr, {player}'s {target2} has the {target1} pinned to the mast!",
+  "The {target1} be frozen like a pirate in ice! Pinned!",
+  "Nailed to the deck! The {target1} be pinned by the {target2}!",
+  "Arr, that {target1} can't budge! Pinned to the king!",
+  "A pin most vicious! The {target1} be stuck!",
+  "The {target2} has the {target1} in chains! Pinned, matey!",
+  "Can't move, can't escape! The {target1} be pinned!",
+  "Arr, the {target1} be shackled! Pinned by the {target2}!",
+  "That pin be as tight as a barnacle on a hull!",
+  "The {target1} be nailed down! {player}'s {target2} holds the pin!",
+  "No escape! The {target1} is pinned to the king! Arr!",
+  "A pirate's pin! The {target1} be trapped!",
+]
+
+[opening]
+
+[opening.sicilian_najdorf]
+lines = [
+  "The Sicilian Najdorf! A pirate's favorite — full of traps and treasure!",
+  "Najdorf! Now we be sailin' into dangerous waters!",
+  "Arr, the Najdorf! Where the real pirates play!",
+]
+
+[opening.ruy_lopez]
+lines = [
+  "The Ruy Lopez! A classic opening, like an old treasure map!",
+  "The Spanish game! Named after a land-lubber, but still a fine choice!",
+  "Arr, the Ruy Lopez! A time-tested voyage!",
+]
+
+[opening.italian_game]
+lines = [
+  "The Italian! Like a fine bottle of rum from the Mediterranean!",
+  "Arr, the Italian Game! Classic pirate waters!",
+]
+
+[opening.queens_gambit]
+lines = [
+  "The Queen's Gambit! Offerin' up a pawn like bait on a hook!",
+  "Arr, the Queen's Gambit! A clever trap for the unwary!",
+]
+
+[opening.french_defense]
+lines = [
+  "The French Defense! Solid as a fortress, but where be the cannons?",
+  "Arr, the French! A sturdy wall of pawns!",
+]
+
+[opening.caro_kann_defense]
+lines = [
+  "The Caro-Kann! Built like a sturdy ship — hard to sink!",
+  "Arr, the Caro-Kann! Tough as barnacles on a hull!",
+]
+
+[opening.kings_indian_defense]
+lines = [
+  "The King's Indian! Preparing for a storm on the kingside!",
+  "Arr, the King's Indian! A tidal wave be comin'!",
+]
+
+[opening.kings_gambit]
+lines = [
+  "The King's Gambit! A pirate's opening if there ever was one!",
+  "Arr, the King's Gambit! Bold as a buccaneer! Arr!",
+]
+
+[opening.london_system]
+lines = [
+  "The London System! Steady as a merchant vessel!",
+  "Arr, the London! Safe harbor, but where's the adventure?",
+]
+
+[opening.scotch_game]
+lines = [
+  "The Scotch! Direct combat on the high seas! Arr!",
+]
+
+[opening.english_opening]
+lines = [
+  "The English Opening! Arr, the Royal Navy approach!",
+]
+
+[opening.dutch_defense]
+lines = [
+  "The Dutch Defense! Bold as a Dutch privateer!",
+]
+
+[hesitation]
+lines = [
+  "Arr, cold feet on the quarterdeck! The piece goes back!",
+  "The pirate hesitates! Not ready to sail that course yet.",
+  "Touch the piece, put it back. A cautious buccaneer!",
+  "Changed yer mind, did ye? Smart pirates think twice!",
+  "Arr, the hand wavers like a flag in the wind!",
+  "Picked it up and put it down. Still schemin', matey!",
+  "A moment of doubt! Even the bravest pirates hesitate.",
+  "Not sure about that move, eh? Back to port it goes!",
+  "The captain reconsiders! The piece stays at anchor.",
+  "Arr, the treasure map be confusin'! Back to thinkin'!",
+  "Almost set sail with that piece! But not yet, matey!",
+  "A pirate who thinks before plunderin' lives longer!",
+  "Second thoughts on the high seas! The piece returns.",
+  "Hesitation on the poop deck! The move isn't ready!",
+  "Arr, even Blackbeard would pause here! Good thinkin'!",
+  "The piece dips its toe in the water... and retreats!",
+  "Not today, matey! That piece be stayin' put!",
+  "Arr, the compass spins! No clear heading yet!",
+  "The pirate's hand shakes! Too many options!",
+  "A false alarm! The piece returns to its berth!",
+]
+
+[illegal_move]
+lines = [
+  "Arr, that move be against the pirate code! Try again!",
+  "That piece can't sail there, matey! Not legal!",
+  "Avast! That be an illegal maneuver on the board!",
+  "The rules of the sea say NO to that move!",
+  "Even pirates follow the rules of chess, matey!",
+  "Arr, that {piece} can't go there! Check yer charts!",
+  "Illegal move! Davy Jones wouldn't allow that neither!",
+  "Shiver me timbers, that's not how chess works!",
+  "The naval code forbids that move! Try another!",
+  "Arr, that be mutiny against the rules of the game!",
+  "Can't sail that route, matey! It be blocked!",
+  "The chess gods reject yer move! Arr!",
+  "That piece be landlocked, matey! It can't go there!",
+  "Illegal! That be a move only a landlubber would try!",
+  "Not on this board, matey! That move be forbidden!",
+  "Arr, the rulebook be clear — that ain't legal!",
+  "Even a drunken sailor knows that move's illegal!",
+  "The board refuses! That move walks the plank!",
+  "No can do, matey! That piece has its own rules!",
+  "Arr, try again! That piece doesn't move like that!",
+]

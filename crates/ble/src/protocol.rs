@@ -154,10 +154,13 @@ impl BleBoardState {
     }
 
     /// Diff this board state against a previous one.
-    /// Returns (squares that became empty, squares that became occupied).
-    pub fn diff(&self, previous: &BleBoardState) -> (Vec<usize>, Vec<usize>) {
+    /// Returns (squares that became empty, squares that became occupied, squares where piece changed).
+    /// "Changed" means the square was occupied before AND after, but by a different piece
+    /// (immediate capture replacement — prey removed and captor placed in one update).
+    pub fn diff(&self, previous: &BleBoardState) -> (Vec<usize>, Vec<usize>, Vec<usize>) {
         let mut emptied = Vec::new();
         let mut filled = Vec::new();
+        let mut changed = Vec::new();
 
         for i in 0..64 {
             let was_occupied = !previous.squares[i].is_empty();
@@ -167,10 +170,13 @@ impl BleBoardState {
                 emptied.push(i);
             } else if !was_occupied && is_occupied {
                 filled.push(i);
+            } else if was_occupied && is_occupied && previous.squares[i] != self.squares[i] {
+                // Piece identity changed — immediate capture replacement
+                changed.push(i);
             }
         }
 
-        (emptied, filled)
+        (emptied, filled, changed)
     }
 
     /// Check if this is a valid starting position
@@ -327,9 +333,27 @@ mod tests {
         after_e4.squares[12] = BleSquareValue::Empty; // e2 emptied
         after_e4.squares[28] = BleSquareValue::WhitePawn; // e4 filled
 
-        let (emptied, filled) = after_e4.diff(&start);
+        let (emptied, filled, changed) = after_e4.diff(&start);
         assert_eq!(emptied, vec![12]); // e2
         assert_eq!(filled, vec![28]); // e4
+        assert!(changed.is_empty());
+    }
+
+    #[test]
+    fn test_board_diff_immediate_capture() {
+        let start = BleBoardState::starting_position();
+        // Simulate white bishop (c1=sq2) captures black pawn on f7 (sq53)
+        // In the immediate replacement case, both happen in one board update:
+        // - c1 (sq2) becomes empty (bishop left)
+        // - f7 (sq53) changes from BlackPawn to WhiteBishop
+        let mut after_capture = start.clone();
+        after_capture.squares[2] = BleSquareValue::Empty; // c1 bishop left
+        after_capture.squares[53] = BleSquareValue::WhiteBishop; // f7 was BlackPawn
+
+        let (emptied, filled, changed) = after_capture.diff(&start);
+        assert_eq!(emptied, vec![2]); // c1 source square emptied
+        assert!(filled.is_empty()); // f7 was already occupied
+        assert_eq!(changed, vec![53]); // f7 piece identity changed
     }
 
     #[test]

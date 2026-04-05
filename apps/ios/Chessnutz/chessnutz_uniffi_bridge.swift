@@ -925,6 +925,12 @@ public protocol ChessnutzEngineProtocol: AnyObject, Sendable {
     func ply()  -> UInt32
     
     /**
+     * Get a random line from the current voice pack by template key.
+     * Used for non-move commentary like hesitation or illegal move banter.
+     */
+    func randomLine(key: String)  -> String?
+    
+    /**
      * Reset the engine for a new game.
      */
     func reset() 
@@ -1119,6 +1125,18 @@ open func playUciChecked(uci: String) -> PlayResult  {
 open func ply() -> UInt32  {
     return try!  FfiConverterUInt32.lift(try! rustCall() {
     uniffi_chessnutz_uniffi_bridge_fn_method_chessnutzengine_ply(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * Get a random line from the current voice pack by template key.
+     * Used for non-move commentary like hesitation or illegal move banter.
+     */
+open func randomLine(key: String) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+    uniffi_chessnutz_uniffi_bridge_fn_method_chessnutzengine_random_line(self.uniffiClonePointer(),
+        FfiConverterString.lower(key),$0
     )
 })
 }
@@ -1860,6 +1878,30 @@ fileprivate struct FfiConverterOptionUInt8: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
+    typealias SwiftType = String?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterString.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterString.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeBleMove: FfiConverterRustBuffer {
     typealias SwiftType = BleMove?
 
@@ -2126,6 +2168,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_ply() != 4726) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_random_line() != 64477) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_chessnutz_uniffi_bridge_checksum_method_chessnutzengine_reset() != 63625) {

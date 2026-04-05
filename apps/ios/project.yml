@@ -33,6 +33,7 @@ targets:
         NSBluetoothPeripheralUsageDescription: "Chessnutz uses Bluetooth to connect to your Chessnut electronic chess board for live game commentary."
     settings:
       base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_BUNDLE_IDENTIFIER: com.chessnutz.app
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: 1

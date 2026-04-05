@@ -1,5 +1,7 @@
-use chessnutz_core::{Centipawns, GamePhase, RecordedMove};
+use chessnutz_core::{Centipawns, Chess, Color, GamePhase, Move, Position, RecordedMove, Role, Square};
 use chessnutz_engine::AnalysisResult;
+use shakmaty::attacks as shak_attacks;
+use shakmaty::Bitboard;
 
 /// Types of commentary triggers
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -96,6 +98,12 @@ pub struct MoveClassification {
     pub eval: Option<Centipawns>,
     /// Eval before this move
     pub prev_eval: Option<Centipawns>,
+    /// Fork targets: (target1, target2) piece names
+    pub fork_targets: Option<(String, String)>,
+    /// Pin target: (pinned_piece, pinner_piece)
+    pub pin_target: Option<(String, String)>,
+    /// Pawn file for pawn structure commentary (e.g., "e")
+    pub pawn_file: Option<String>,
 }
 
 impl MoveClassification {
@@ -105,7 +113,8 @@ impl MoveClassification {
     }
 }
 
-/// Classify a move based on the recorded move data and engine analysis
+/// Classify a move based on the recorded move data and engine analysis.
+/// `position` is the position AFTER the move was played.
 pub fn classify_move(
     recorded: &RecordedMove,
     prev_eval: Option<&AnalysisResult>,
@@ -113,8 +122,12 @@ pub fn classify_move(
     opening_name: Option<&str>,
     prev_phase: Option<GamePhase>,
     clock_seconds: Option<u32>,
+    position: Option<&Chess>,
 ) -> MoveClassification {
     let mut triggers = Vec::new();
+    let mut fork_targets = None;
+    let mut pin_target = None;
+    let mut pawn_file = None;
 
     // Eval-based triggers
     if let (Some(prev), Some(curr)) = (prev_eval, curr_eval) {
@@ -176,6 +189,81 @@ pub fn classify_move(
         }
     }
 
+    // Tactical detection (fork, pin, pawn structure) — requires position
+    if let Some(pos) = position {
+        let board = pos.board();
+        // The side that just moved (opponent of current turn)
+        let mover_color = !pos.turn();
+
+        // Fork detection: moved piece attacks 2+ opponent pieces (non-pawn, or king)
+        let to_sq = move_to_square(&recorded.mv);
+        let moved_role = move_piece_role(&recorded.mv);
+        let attacks = board.attacks_from(to_sq);
+        let opponent_pieces = board.by_color(pos.turn());
+        let attacked_opponents = attacks & opponent_pieces;
+
+        let mut fork_pieces: Vec<(Role, Square)> = Vec::new();
+        for sq in attacked_opponents {
+            if let Some(piece) = board.piece_at(sq) {
+                // Count pieces more valuable than the attacker, or the king
+                if piece.role == Role::King || piece_value(piece.role) >= piece_value(moved_role) {
+                    fork_pieces.push((piece.role, sq));
+                }
+            }
+        }
+        if fork_pieces.len() >= 2 {
+            // Sort by value descending, take top 2
+            fork_pieces.sort_by(|a, b| piece_value(b.0).cmp(&piece_value(a.0)));
+            let t1 = role_display_name(fork_pieces[0].0);
+            let t2 = role_display_name(fork_pieces[1].0);
+            fork_targets = Some((t1.to_string(), t2.to_string()));
+            triggers.push(CommentaryTrigger::Fork);
+        }
+
+        // Pin detection: check if any of our sliding pieces pin an opponent piece to their king
+        if let Some(their_king) = board.king_of(pos.turn()) {
+            let our_sliders = (board.rooks_and_queens() | board.bishops_and_queens())
+                & board.by_color(mover_color);
+            for slider_sq in our_sliders {
+                if let Some(slider_piece) = board.piece_at(slider_sq) {
+                    let slider_attacks = piece_ray_attacks(slider_piece.role, slider_sq, board.occupied());
+                    if !slider_attacks.contains(their_king) {
+                        // Check if removing one piece between slider and king creates an attack
+                        let between = between_squares(slider_sq, their_king) & board.occupied();
+                        if between.count() == 1 {
+                            let pinned_sq = between.into_iter().next().unwrap();
+                            if let Some(pinned_piece) = board.piece_at(pinned_sq) {
+                                if pinned_piece.color == pos.turn() && pinned_piece.role != Role::King {
+                                    pin_target = Some((
+                                        role_display_name(pinned_piece.role).to_string(),
+                                        role_display_name(slider_piece.role).to_string(),
+                                    ));
+                                    if !triggers.contains(&CommentaryTrigger::Pin) {
+                                        triggers.push(CommentaryTrigger::Pin);
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Pawn structure: detect isolated pawn on the destination file
+        if moved_role == Role::Pawn {
+            let file = to_sq.file();
+            let our_pawns = board.pawns() & board.by_color(mover_color);
+            let adjacent_files = adjacent_file_mask(file);
+            let friendly_pawns_adjacent = our_pawns & adjacent_files;
+            if friendly_pawns_adjacent.is_empty() {
+                let file_char = (b'a' + file as u8) as char;
+                pawn_file = Some(file_char.to_string());
+                triggers.push(CommentaryTrigger::PawnStructure);
+            }
+        }
+    }
+
     // If no significant triggers, it's a quiet move
     let has_significant = triggers
         .iter()
@@ -188,9 +276,9 @@ pub fn classify_move(
     triggers.sort_by(|a, b| b.priority().cmp(&a.priority()));
 
     let color = if recorded.ply % 2 == 0 {
-        chessnutz_core::Color::White
+        Color::White
     } else {
-        chessnutz_core::Color::Black
+        Color::Black
     };
 
     MoveClassification {
@@ -200,7 +288,97 @@ pub fn classify_move(
         color,
         eval: curr_eval.map(|e| e.eval),
         prev_eval: prev_eval.map(|e| e.eval),
+        fork_targets,
+        pin_target,
+        pawn_file,
     }
+}
+
+/// Standard piece values for fork comparison.
+fn piece_value(role: Role) -> i32 {
+    match role {
+        Role::Pawn => 100,
+        Role::Knight => 300,
+        Role::Bishop => 320,
+        Role::Rook => 500,
+        Role::Queen => 900,
+        Role::King => 10000,
+    }
+}
+
+/// Human-readable role name for display.
+fn role_display_name(role: Role) -> &'static str {
+    match role {
+        Role::Pawn => "pawn",
+        Role::Knight => "knight",
+        Role::Bishop => "bishop",
+        Role::Rook => "rook",
+        Role::Queen => "queen",
+        Role::King => "king",
+    }
+}
+
+/// Extract the destination square from a move.
+fn move_to_square(mv: &Move) -> Square {
+    match mv {
+        Move::Normal { to, .. } => *to,
+        Move::EnPassant { to, .. } => *to,
+        Move::Castle { rook, .. } => *rook,
+        Move::Put { to, .. } => *to,
+    }
+}
+
+/// Extract the role of the moved piece.
+fn move_piece_role(mv: &Move) -> Role {
+    match mv {
+        Move::Normal { role, .. } => *role,
+        Move::EnPassant { .. } => Role::Pawn,
+        Move::Castle { .. } => Role::King,
+        Move::Put { role, .. } => *role,
+    }
+}
+
+/// Get ray attacks for sliding pieces.
+fn piece_ray_attacks(role: Role, sq: Square, occupied: Bitboard) -> Bitboard {
+    match role {
+        Role::Bishop => shak_attacks::bishop_attacks(sq, occupied),
+        Role::Rook => shak_attacks::rook_attacks(sq, occupied),
+        Role::Queen => shak_attacks::queen_attacks(sq, occupied),
+        _ => Bitboard(0),
+    }
+}
+
+/// Compute squares strictly between two squares on a rank, file, or diagonal.
+fn between_squares(a: Square, b: Square) -> Bitboard {
+    // Use shakmaty's ray calculation
+    let a_bb = Bitboard::from_square(a);
+    let b_bb = Bitboard::from_square(b);
+
+    // Try all ray directions from a
+    let _occupied = a_bb | b_bb;
+    let ray_from_a = piece_ray_attacks(Role::Queen, a, Bitboard(0));
+
+    if !ray_from_a.contains(b) {
+        return Bitboard(0); // Not on same line
+    }
+
+    // Squares between: ray from a through occupied, intersected with ray from b through occupied
+    let ray_a_blocked = piece_ray_attacks(Role::Queen, a, b_bb);
+    let ray_b_blocked = piece_ray_attacks(Role::Queen, b, a_bb);
+    ray_a_blocked & ray_b_blocked
+}
+
+/// Bitboard mask for files adjacent to the given file.
+fn adjacent_file_mask(file: shakmaty::File) -> Bitboard {
+    let f = file as i32;
+    let mut mask = Bitboard(0);
+    if f > 0 {
+        mask = mask | Bitboard::from(shakmaty::File::ALL[(f - 1) as usize]);
+    }
+    if f < 7 {
+        mask = mask | Bitboard::from(shakmaty::File::ALL[(f + 1) as usize]);
+    }
+    mask
 }
 
 /// Calculate eval swing in centipawns (negative = bad for the side that moved)
@@ -289,7 +467,7 @@ mod tests {
         let prev = mock_analysis(200, "e2e4");
         let curr = mock_analysis(10000, "e2e4");
 
-        let class = classify_move(&recorded, Some(&prev), Some(&curr), None, None, None);
+        let class = classify_move(&recorded, Some(&prev), Some(&curr), None, None, None, None);
         assert!(class.triggers.contains(&CommentaryTrigger::Checkmate));
         assert_eq!(class.primary_trigger(), Some(&CommentaryTrigger::Checkmate));
     }
@@ -297,7 +475,7 @@ mod tests {
     #[test]
     fn test_classify_check() {
         let recorded = mock_recorded(4, "Bb5+", true, false);
-        let class = classify_move(&recorded, None, None, None, None, None);
+        let class = classify_move(&recorded, None, None, None, None, None, None);
         assert!(class.triggers.contains(&CommentaryTrigger::Check));
     }
 
@@ -311,6 +489,7 @@ mod tests {
             Some("Ruy Lopez"),
             None,
             None,
+            None,
         );
         assert!(class
             .triggers
@@ -320,7 +499,7 @@ mod tests {
     #[test]
     fn test_classify_time_pressure() {
         let recorded = mock_recorded(40, "Rf1", false, false);
-        let class = classify_move(&recorded, None, None, None, None, Some(15));
+        let class = classify_move(&recorded, None, None, None, None, Some(15), None);
         assert!(class.triggers.contains(&CommentaryTrigger::TimePressure));
     }
 
@@ -334,6 +513,7 @@ mod tests {
             None,
             None,
             Some(GamePhase::Middlegame),
+            None,
             None,
         );
         assert!(class
@@ -349,7 +529,7 @@ mod tests {
             role: chessnutz_core::Role::Pawn,
         });
 
-        let class = classify_move(&recorded, None, None, None, None, None);
+        let class = classify_move(&recorded, None, None, None, None, None, None);
         // Checkmate should be first (highest priority)
         assert_eq!(class.primary_trigger(), Some(&CommentaryTrigger::Checkmate));
     }

@@ -42,7 +42,7 @@ pub enum DebouncerState {
     /// Waiting for a piece to be lifted
     Idle,
     /// A piece was lifted from this square, waiting for placement
-    PieceLifted { from: Square },
+    PieceLifted { from: Square, second_lift: Option<Square> },
     /// A piece was placed, waiting for stability confirmation
     WaitingStability {
         from: Square,
@@ -80,34 +80,52 @@ impl MoveDebouncer {
         match (&self.state, &event) {
             // Idle → piece lifted: start tracking
             (DebouncerState::Idle, BoardEvent::PieceLifted(sq)) => {
-                self.state = DebouncerState::PieceLifted { from: *sq };
+                self.state = DebouncerState::PieceLifted { from: *sq, second_lift: None };
                 None
             }
 
-            // Piece lifted → placed somewhere: start stability timer
-            (DebouncerState::PieceLifted { from }, BoardEvent::PiecePlaced(to)) => {
+            // Piece lifted → placed somewhere: start stability timer.
+            // If we had two lifts (capture), figure out the correct `from`:
+            //   - Normal capture (lift own, lift opponent, place on opponent's square):
+            //     place lands on second_lift → from is the first lift
+            //   - Slide capture (opponent knocked off first, own piece leaves source):
+            //     place lands on first lift → from is the second lift
+            (DebouncerState::PieceLifted { from, second_lift }, BoardEvent::PiecePlaced(to)) => {
+                let actual_from = if let Some(second) = second_lift {
+                    if *to == *from {
+                        // Placing on the first-lifted square → the second lift is the real source
+                        // (slide capture: captured piece knocked off e4 first, then d5 empties, piece placed on e4)
+                        *second
+                    } else {
+                        // Placing elsewhere → the first lift is the source (normal capture)
+                        *from
+                    }
+                } else {
+                    *from
+                };
                 self.state = DebouncerState::WaitingStability {
-                    from: *from,
+                    from: actual_from,
                     to: *to,
                     placed_at: now,
                 };
                 None
             }
 
-            // Piece lifted → another piece lifted: this is a capture.
-            // The player lifted their piece (from), then lifted the opponent's
-            // piece from the destination. Keep the original from square.
-            (DebouncerState::PieceLifted { .. }, BoardEvent::PieceLifted(_)) => {
-                // Don't change from — the first lifted piece is the moving piece
+            // Piece lifted → another piece lifted: capture sequence.
+            // Track both squares so we can resolve the correct source at placement time.
+            (DebouncerState::PieceLifted { from, .. }, BoardEvent::PieceLifted(sq)) => {
+                self.state = DebouncerState::PieceLifted {
+                    from: *from,
+                    second_lift: Some(*sq),
+                };
                 None
             }
 
             // Waiting stability → piece lifted again (flicker or correction)
             (DebouncerState::WaitingStability { from, .. }, BoardEvent::PieceLifted(sq)) => {
-                // If lifted from the destination, it's a flicker — go back to PieceLifted
-                // If lifted from elsewhere, treat as a new move starting
                 self.state = DebouncerState::PieceLifted {
                     from: if *sq == *from { *from } else { *sq },
+                    second_lift: None,
                 };
                 None
             }
@@ -303,7 +321,7 @@ mod tests {
 
     #[test]
     fn test_capture_move() {
-        // Capture sequence: lift own piece, lift opponent piece, place own piece
+        // Normal capture: lift own piece, lift opponent piece, place on opponent's square
         let mut db = MoveDebouncer::new(DebouncerConfig { stability_ms: 100 });
         let t0 = Instant::now();
 
@@ -316,7 +334,7 @@ mod tests {
         // Should STILL have from=e4, not d5
         assert!(matches!(db.state(), DebouncerState::PieceLifted { .. }));
 
-        // 3. Place own piece on d5
+        // 3. Place own piece on d5 (not the first-lifted square, so from=e4)
         db.feed(BoardEvent::PiecePlaced(Square::D5), t0 + ms(400));
         assert!(matches!(db.state(), DebouncerState::WaitingStability { .. }));
 
@@ -324,6 +342,31 @@ mod tests {
         let mv = db.poll(t0 + ms(501)).unwrap();
         assert_eq!(mv.from, Square::E4); // from original square
         assert_eq!(mv.to, Square::D5);   // to capture square
+    }
+
+    #[test]
+    fn test_slide_capture() {
+        // Slide capture: captured piece knocked off first, then source empties, piece placed on target
+        // e.g., white pawn on d5 slides to e4 capturing black pawn
+        // Scan 1: e4 empties (captured pawn pushed off) → PieceLifted(e4)
+        // Scan 2: d5 empties (slider left) → PieceLifted(d5)
+        //         e4 gets new piece (slider arrived) → PiecePlaced(e4)
+        let mut db = MoveDebouncer::new(DebouncerConfig { stability_ms: 100 });
+        let t0 = Instant::now();
+
+        // 1. Captured piece knocked off e4
+        db.feed(BoardEvent::PieceLifted(Square::E4), t0);
+
+        // 2. Source piece leaves d5
+        db.feed(BoardEvent::PieceLifted(Square::D5), t0 + ms(30));
+
+        // 3. Slider arrives on e4 (same square as first lift → from must be d5)
+        db.feed(BoardEvent::PiecePlaced(Square::E4), t0 + ms(30));
+
+        // 4. Wait for stability
+        let mv = db.poll(t0 + ms(131)).unwrap();
+        assert_eq!(mv.from, Square::D5); // slider's origin
+        assert_eq!(mv.to, Square::E4);   // capture target
     }
 
     #[test]

@@ -1,0 +1,508 @@
+# Zen Master voice pack — Calm, philosophical commentary
+# Variables: {piece}, {from}, {to}, {captured}, {move}, {move_number}, {player}, {opponent}, {phase}, {opening_name}, {eval_change}, {material_diff}, {target1}, {target2}, {pawn_file}
+
+[blunder]
+lines = [
+  "The pebble has fallen from the mountain path...",
+  "Even the wisest monk stumbles on occasion.",
+  "In every mistake, a lesson awaits the patient mind.",
+  "The {piece} strays to {to}. A wandering step off the path.",
+  "{player}'s {piece} loses its way with {move}. Such is life.",
+  "The river flows, but {move} flows in the wrong direction.",
+  "A stone placed without harmony. {move} disrupts the balance.",
+  "{player}'s {piece} on {to} — the lotus wilts.",
+  "The bamboo bends too far. {move} breaks.",
+  "Even the crane trips upon the wet stone. {move}.",
+  "Attachment to the {piece} on {to} brings suffering.",
+  "The path was clear, but {player} chose the thorns. {move}.",
+  "A moment of blindness. {move} clouds the mind.",
+  "The {piece} wanders to {to} like a lost pilgrim.",
+  "Disharmony. {move} shatters the position's serenity.",
+  "The stone falls from the mountain. {move} is gravity.",
+  "{player}'s {piece} to {to} — an unenlightened choice.",
+  "The wind carried the {piece} astray to {to}.",
+  "A ripple of chaos. {move} disturbs the pond.",
+  "The {piece} seeks {to}, but truth lay elsewhere.",
+  "Even still waters can be muddied. {move} brings confusion.",
+  "{move}. The candle flickers. The path grows dark.",
+  "A misjudgment. The {piece} on {to} carries no wisdom.",
+  "The garden withers. {move} plants no seeds of victory.",
+  "Impermanence reminds us — even {player} errs with {move}.",
+  "The {piece} falls from grace to {to}. A heavy lesson.",
+  "Clarity abandoned. {move} is a step into fog.",
+  "{player}'s {piece} finds suffering on {to}.",
+  "The balance tips. {move} overturns the scales.",
+  "A crack in the porcelain. {move} mars the position.",
+]
+
+[brilliant]
+lines = [
+  "Like water finding its way through stone. Perfect.",
+  "The bamboo bends but does not break. Masterful.",
+  "A move of pure enlightenment.",
+  "{player}'s {piece} to {to} — the lotus blooms.",
+  "The crane lands perfectly on {to}. {move} is harmony.",
+  "A stone placed with divine precision. {move}.",
+  "{move}. The river finds the sea. Inevitable. Beautiful.",
+  "The {piece} ascends to {to}. A moment of satori.",
+  "Like the moon reflected in still water. {move} is perfect.",
+  "{player} plays {move} with the grace of falling snow.",
+  "The {piece} on {to} — each atom in its rightful place.",
+  "A master's brush stroke. {move} paints victory.",
+  "The path reveals itself through {move}. Enlightenment.",
+  "{move}. The cherry blossom blooms at the perfect moment.",
+  "Stillness becomes power. {player}'s {piece} finds {to}.",
+  "The mountain does not move, yet everything moves around it. {move}.",
+  "A move born of deep meditation. {move} from {player}.",
+  "The {piece} flows to {to} like water downhill. Natural. Perfect.",
+  "In the silence between breaths, {player} finds {move}.",
+  "The {piece} on {to} — a jewel placed in its setting.",
+  "Like an arrow released from stillness. {move}.",
+  "The universe conspires. {move} is destiny.",
+  "A calligraphy of the mind. {move} is art.",
+  "{player}'s {piece} to {to} — the way becomes clear.",
+  "From chaos, order emerges. {move} is the turning point.",
+  "The {piece} arrives at {to} as if it were always meant to be.",
+  "A breath of pure clarity. {move} illuminates the board.",
+  "The drop of dew finds the leaf. {move} finds truth.",
+  "Effortless mastery. {player} plays {move} without strain.",
+  "The {piece} on {to} radiates harmony. Brilliant.",
+]
+
+[mistake]
+lines = [
+  "The path has forked, and not the better way was chosen.",
+  "A moment of clouded judgment. The mist will clear.",
+  "The {piece} to {to} — a slight deviation from the way.",
+  "{move} carries {player} off the path. A lesson approaches.",
+  "The fog descends. {player}'s {piece} loses direction with {move}.",
+  "Not every stone finds its place. {move} is misaligned.",
+  "The current pulls the {piece} to {to}. Not the best harbor.",
+  "A small cloud obscures the sun. {move} is imprecise.",
+  "The {piece} settles on {to}. Not wrong, but not wisdom.",
+  "The branch bends under weight. {move} strains the position.",
+  "Clarity eludes {player} with {move}. The mist is temporary.",
+  "A slightly careless step. The {piece} wanders to {to}.",
+  "The stream flows, but {move} takes the muddier channel.",
+  "The {piece} on {to} — a stone slightly out of alignment.",
+  "Patience was needed. {move} rushes where stillness served.",
+]
+
+[inaccuracy]
+lines = [
+  "Slightly off the path of harmony.",
+  "The stream flows, but not by the smoothest route.",
+  "The {piece} to {to} — a breath taken at the wrong moment.",
+  "{move}. Close to truth, but not quite touching it.",
+  "A ripple where stillness was needed. {move}.",
+  "The {piece} finds {to}, but the journey could have been smoother.",
+  "Not the deepest wisdom, but {move} serves its purpose.",
+  "A small deviation. {player}'s {piece} slightly misaligned on {to}.",
+  "The garden grows, but one stone sits imperfectly. {move}.",
+  "Almost harmonious. {move} is a note slightly flat.",
+  "The {piece} to {to} — functional, but lacking elegance.",
+  "{move}. The tea is warm, but not at the perfect temperature.",
+  "A minor imperfection. {player}'s {piece} could have done better.",
+  "The wind whispers a better path. {move} didn't quite hear it.",
+  "Close to satori, but {move} falls just short.",
+]
+
+[capture]
+lines = [
+  "One piece returns to the void.",
+  "The wheel of fortune turns. A piece departs.",
+  "The {captured} returns to emptiness. {piece} claims {to}.",
+  "The {captured} dissolves. {player}'s {piece} remains.",
+  "{move}. The {captured} completes its journey.",
+  "Impermanence. The {captured} on {to} fades away.",
+  "The {piece} replaces the {captured}. One breath out, one in.",
+  "The {captured} releases its attachment to {to}. {move}.",
+  "Balance shifts. The {captured} departs the board.",
+  "{player}'s {piece} arrives. The {captured} moves on.",
+  "The cycle continues. {piece} takes {captured} on {to}.",
+  "The {captured} finds peace elsewhere. {move}.",
+  "A transition. The {captured} gives way to the {piece}.",
+  "The {captured} on {to} completes its purpose.",
+  "Like autumn leaves falling. The {captured} is taken.",
+  "The {piece} inherits {to}. The {captured} returns to dust.",
+  "Acceptance. The {captured} departs gracefully.",
+  "{move}. The {captured} is released from the board.",
+  "The {piece} and the {captured} meet on {to}. Only one remains.",
+  "Transformation. The {captured} becomes empty space.",
+  "The {captured} bows and exits. {piece} takes its place.",
+  "A gentle removal. {player}'s {piece} claims the {captured}.",
+  "The {captured} floats away like a cloud. {move}.",
+  "The board breathes. The {captured} departs from {to}.",
+  "In loss, there is also gain. The {captured} moves on.",
+]
+
+[check]
+lines = [
+  "The king is disturbed from meditation.",
+  "A ripple in the king's tranquility.",
+  "{move}. The {piece} sends a whisper of danger to the king.",
+  "The king stirs. {player}'s {piece} checks from {to}.",
+  "The bell rings. Check. The king must answer.",
+  "A stone dropped near the king. {move} — check.",
+  "The {piece} on {to} speaks to the king. Check.",
+  "Disturbance. The king's peace is interrupted. {move}.",
+  "The {piece} from {to} gently reminds the king of mortality.",
+  "Check. The king must find new stillness.",
+  "{move}. Like lightning in a clear sky — check.",
+  "The wind shifts. {piece} on {to} checks the king.",
+  "The king's meditation is broken. {move} — check.",
+  "A sudden awareness. The {piece} checks from {to}.",
+  "The king must move. The {piece} demands it. Check.",
+  "A tap on the shoulder. {move} — the king is in check.",
+  "The {piece} speaks truth to the king from {to}. Check.",
+  "Restlessness for the king. {move} gives check.",
+  "The harmony breaks. {piece} checks from {to}.",
+  "The king feels the {piece}'s presence. Check from {to}.",
+]
+
+[checkmate]
+lines = [
+  "The game reaches its natural conclusion. Checkmate.",
+  "All rivers reach the sea. Checkmate.",
+  "The circle is complete. Peace at last.",
+  "Checkmate. {player}'s {piece} on {to} completes the cycle.",
+  "The journey ends where it must. {move} — checkmate.",
+  "The king finds eternal rest. {move}. Checkmate.",
+  "Stillness at last. {player}'s {piece} delivers the final truth.",
+  "The {piece} on {to} — the last word. Checkmate.",
+  "All things end. {move} brings checkmate. Acceptance.",
+  "The king's journey concludes on this square. Checkmate.",
+  "The final stone is placed. {move}. Checkmate.",
+  "No more moves. No more struggle. Checkmate.",
+  "The king bows to the {piece} on {to}. Checkmate.",
+  "The garden is complete. {move} — checkmate.",
+  "Like the setting sun. {move}. Checkmate. Beautiful.",
+  "The {piece} and the king — their dance ends. Checkmate.",
+  "Inevitability. {move} delivers checkmate. It was written.",
+  "The board finds peace. Checkmate with {move}.",
+  "The river reaches the ocean. Checkmate.",
+  "All paths led here. {piece} to {to}. Checkmate.",
+  "The last petal falls. {move}. Checkmate.",
+  "Enlightenment. {player} finds checkmate with {move}.",
+  "The king surrenders to the universe. Checkmate.",
+  "A fitting end. {move}. The game achieves completion.",
+  "The {piece} completes its purpose on {to}. Checkmate.",
+]
+
+[quiet_move]
+lines = [
+  "Stillness. The deepest moves make no sound.",
+  "Like a stone placed in a garden. Simple. Perfect.",
+  "The master waits. Patience is its own reward.",
+  "The {piece} settles on {to}. Quiet wisdom.",
+  "{player}'s {piece} finds peace on {to}. A gentle move.",
+  "{move}. Like a leaf floating to rest.",
+  "The {piece} drifts to {to}. No hurry. No worry.",
+  "Patience. {player}'s {piece} improves to {to}.",
+  "A silent step. {move}. The position deepens.",
+  "The {piece} on {to} — placed with the care of a tea ceremony.",
+  "No thunder. No lightning. Just {move}. Just truth.",
+  "The {piece} finds its center on {to}. Harmonious.",
+  "Breathing in. {move}. Breathing out.",
+  "The garden grows in silence. {piece} to {to}.",
+  "A move made in meditation. {move} from {player}.",
+  "The {piece} rests on {to} like morning dew on grass.",
+  "Subtlety. {move} speaks volumes in its quietness.",
+  "The {piece} on {to} — a stone in the river, undisturbed.",
+  "Calm waters run deep. {player} plays {move}.",
+  "{move}. The wind carries it gently forward.",
+  "No force. No resistance. {piece} flows to {to}.",
+  "The {piece} arrives at {to} without effort. Wu wei.",
+  "In the stillness, {player}'s {piece} finds {to}.",
+  "{move}. The kind of move that contains universes.",
+  "Quiet as the snow. {player}'s {piece} settles on {to}.",
+]
+
+[time_pressure]
+lines = [
+  "Time, like sand, slips through our fingers.",
+  "The hourglass empties. Act with clarity.",
+  "Haste and wisdom rarely walk together. {player} hurries.",
+  "The sands fall. {player} plays {move} without pause.",
+  "Time flows like water. {player}'s runs low.",
+  "Even the patient must act. {player}'s time grows short.",
+  "The clock reminds us of impermanence. {player} rushes.",
+  "Urgency arrives. {player} plays {move} swiftly.",
+  "Time is the one opponent none can defeat. {player} struggles.",
+  "The candle burns low. {player} must move with purpose.",
+  "Haste clouds the mind. {player} feels the pressure.",
+  "Each grain of sand is precious now. {move} from {player}.",
+  "The moment demands action. {player} responds with {move}.",
+  "Time — the great equalizer — presses on {player}.",
+  "The clock ticks. Meditation becomes impossible.",
+]
+
+[game_start]
+lines = [
+  "The board is set. Two minds meet in silence.",
+  "A new journey of sixty-four squares begins.",
+  "From emptiness, the game begins. Two paths diverge.",
+  "The first breath. The game awakens.",
+  "Two minds, one board. The conversation begins.",
+  "The void becomes form. The pieces stand ready.",
+  "A new story unfolds on sixty-four squares.",
+  "In the beginning, there is potential. The game starts.",
+  "The garden awaits its first stone. The game begins.",
+  "Silence before the first move. Anticipation.",
+  "Two opponents bow. The game commences.",
+  "From stillness, movement. The game begins.",
+  "The blank canvas. The first brushstroke awaits.",
+  "A journey of a thousand moves begins with one.",
+  "The board breathes. A new game is born.",
+]
+
+[game_end]
+lines = [
+  "The game ends, but the lessons remain.",
+  "As the last piece rests, we reflect on the journey.",
+  "The conversation concludes. Both players are wiser.",
+  "The board falls silent. The game finds peace.",
+  "What was will never be again. The game ends.",
+  "The final stone is placed in the garden. Rest.",
+  "Two paths converge. The game is complete.",
+  "The candle extinguishes. The game is over.",
+  "In ending, there is beginning. The game concludes.",
+  "The river has found the sea. The game rests.",
+  "All things pass. This game joins the eternal.",
+  "The garden is complete. We step back and observe.",
+  "Gratitude for the journey. The game ends.",
+  "The last note fades. The symphony is complete.",
+  "The board returns to emptiness. Until the next game.",
+]
+
+[phase]
+
+[phase.middlegame]
+lines = [
+  "The opening meditation ends. The middlegame demands action.",
+  "We enter the heart of the position. The middlegame.",
+  "The garden of the middlegame — complex, beautiful, dangerous.",
+  "Plans crystallize. The middlegame begins.",
+  "From theory to truth. The middlegame unfolds.",
+  "The pieces find their deeper purpose. Middlegame.",
+  "The calm surface hides depths. We enter the middlegame.",
+  "The opening was the question. The middlegame seeks answers.",
+  "Now the real contemplation begins. Middlegame.",
+  "The board reveals its complexity. We are in the middlegame.",
+]
+
+[phase.endgame]
+lines = [
+  "We enter the final meditation. The endgame.",
+  "Few pieces remain. Each carries great weight.",
+  "The endgame. Where truth cannot hide.",
+  "Simplicity returns. The endgame strips away pretense.",
+  "Every move echoes. The endgame is upon us.",
+  "The board breathes space. The endgame unfolds.",
+  "Precision is the endgame's demand. Every step matters.",
+  "The garden is sparse. Each stone is essential.",
+  "In the endgame, the king awakens. Every piece matters.",
+  "Fewer voices. Deeper meaning. The endgame.",
+]
+
+[sacrifice]
+lines = [
+  "To give is to receive. A sacrifice of deep wisdom.",
+  "The {piece} offers itself on {to}. Selfless.",
+  "{player} sacrifices the {piece}. Attachment released.",
+  "The {piece} returns to emptiness willingly. A sacrifice.",
+  "{move}. The {piece} gives itself so others may flourish.",
+  "A willing departure. The {piece} sacrifices on {to}.",
+  "Non-attachment in action. {player} gives up the {piece}.",
+  "The {piece} on {to} — a sacrifice that speaks of understanding.",
+  "In giving, one receives. {player} sacrifices with {move}.",
+  "The {piece} makes the ultimate offering on {to}.",
+  "Sacrifice. The {piece} understands its role. It departs.",
+  "Not loss, but transformation. The {piece} is sacrificed.",
+  "The {piece} dissolves. Its sacrifice creates harmony.",
+  "True strength lies in letting go. {player} sacs the {piece}.",
+  "The {piece} on {to} — a gift to the position's future.",
+]
+
+[fork]
+lines = [
+  "Two paths diverge. Only one piece can be saved.",
+  "The {piece} on {to} speaks to both the {target1} and {target2}.",
+  "A fork. Two truths, one moment. {target1} and {target2}.",
+  "The {piece} finds the intersection. {target1} and {target2} waver.",
+  "Duality. The {piece} threatens both {target1} and {target2}.",
+  "Two birds, one stone. {piece} forks {target1} and {target2}.",
+  "The {piece} on {to} — wisdom that strikes twice.",
+  "A moment of decision for {opponent}. {target1} or {target2}?",
+  "The {piece} illuminates two weaknesses. {target1}. {target2}.",
+  "Like a koan with two answers. {piece} forks {target1} and {target2}.",
+  "Balance tips. The {piece} threatens {target1} and {target2} alike.",
+  "Two targets, one truth. The {piece} forks from {to}.",
+  "The {piece} sits at the crossroads. {target1} and {target2} both suffer.",
+  "A fork. {opponent} must choose which sorrow to accept.",
+  "The {piece} speaks to two pieces at once. Fork.",
+]
+
+[pin]
+lines = [
+  "Frozen in place. The {target1} cannot move.",
+  "The {target1} is pinned. Like a stone trapped in mud.",
+  "The {target2} holds the {target1} still. A pin.",
+  "Immobility. The {target1} cannot escape the {target2}'s gaze.",
+  "The {target1} is bound. The {target2} sees through to the king.",
+  "A pin. The {target1} is frozen between duty and desire.",
+  "The {target2} creates stillness in the {target1}. Pinned.",
+  "Like a butterfly under glass. The {target1} is pinned.",
+  "The {target1} meditates involuntarily. Pinned by the {target2}.",
+  "No motion possible. The {target1} is pinned to its duty.",
+  "The {target2} threads the needle. The {target1} is stuck.",
+  "A pin of profound consequences. The {target1} cannot stir.",
+  "Trapped between sky and earth. The {target1} is pinned.",
+  "The {target1} serves as a shield. Pinned by the {target2}.",
+  "Stillness enforced. The {target1} is pinned and powerless.",
+]
+
+[pawn_structure]
+lines = [
+  "A lone pawn, like a solitary monk on a mountain.",
+  "The {pawn_file}-pawn stands alone. Isolation has meaning.",
+  "The {pawn_file}-pawn — a hermit among pieces.",
+  "{player}'s {pawn_file}-pawn meditates in isolation.",
+  "A solitary {pawn_file}-pawn. Strength or weakness? Time reveals.",
+  "The {pawn_file}-pawn walks its path alone.",
+  "Isolation. The {pawn_file}-pawn has no neighbors.",
+  "The {pawn_file}-pawn — a candle burning alone in the dark.",
+  "An isolated pawn on {pawn_file}. Even loneliness has purpose.",
+  "The {pawn_file}-pawn stands apart. Self-reliance or vulnerability?",
+  "Like a tree without a forest. The {pawn_file}-pawn is isolated.",
+  "The {pawn_file}-pawn — separated from the sangha.",
+  "Alone on the {pawn_file}-file. The pawn contemplates its fate.",
+  "An isolated {pawn_file}-pawn. Both burden and potential.",
+  "The {pawn_file}-pawn finds itself without companions.",
+]
+
+[opening]
+
+[opening.sicilian_najdorf]
+lines = [
+  "The Sicilian Najdorf. A path of fire and transformation.",
+  "Najdorf. The way of the warrior spirit.",
+  "The Najdorf — where chaos and order dance.",
+]
+
+[opening.ruy_lopez]
+lines = [
+  "The Ruy Lopez. Ancient wisdom on the sixty-four squares.",
+  "The Spanish Game. A conversation centuries old.",
+  "Ruy Lopez. The classic path of understanding.",
+]
+
+[opening.italian_game]
+lines = [
+  "The Italian Game. Direct and honest, like a clear stream.",
+  "The Italian. Ancient wisdom in simple moves.",
+]
+
+[opening.queens_gambit]
+lines = [
+  "The Queen's Gambit. An offering with hidden depths.",
+  "The Queen's Gambit. Giving to receive — a zen principle.",
+]
+
+[opening.french_defense]
+lines = [
+  "The French Defense. A wall of patience.",
+  "The French. Strength through stillness and structure.",
+]
+
+[opening.caro_kann_defense]
+lines = [
+  "The Caro-Kann. A mountain that does not move.",
+  "Caro-Kann. Patience carved in stone.",
+]
+
+[opening.kings_indian_defense]
+lines = [
+  "The King's Indian. A storm gathered in silence.",
+  "King's Indian. The tiger coils before the strike.",
+]
+
+[opening.london_system]
+lines = [
+  "The London. Quiet steps on a well-worn path.",
+  "The London System. Simplicity as a philosophy.",
+]
+
+[opening.kings_gambit]
+lines = [
+  "The King's Gambit. Boldness as a form of meditation.",
+  "The King's Gambit. The way of fire.",
+]
+
+[opening.english_opening]
+lines = [
+  "The English. A subtle beginning. The river bends.",
+]
+
+[opening.scotch_game]
+lines = [
+  "The Scotch. Direct confrontation. No pretense.",
+]
+
+[opening.dutch_defense]
+lines = [
+  "The Dutch Defense. Unbalancing the universe from the start.",
+]
+
+[opening.grunfeld_defense]
+lines = [
+  "The Grunfeld. Emptiness that becomes strength.",
+]
+
+[hesitation]
+lines = [
+  "The hand reaches... and withdraws. Wisdom knows when to wait.",
+  "A moment of contemplation. The piece returns to stillness.",
+  "Not yet. The mind is not settled. The piece rests.",
+  "The breath pauses. The move is not ready to be born.",
+  "Uncertainty is the beginning of understanding.",
+  "The stone is lifted, considered, and placed back. Patience.",
+  "The inner debate continues. Silence speaks loudly.",
+  "Almost — but the moment has not arrived.",
+  "To touch and release. Even hesitation has grace.",
+  "The piece returns home. It was not its time.",
+  "A false dawn. The move recedes like a wave.",
+  "The hand knows what the mind has not yet decided.",
+  "Restraint. The piece finds peace in its current place.",
+  "The master picks up the stone, then sets it down. Not yet.",
+  "Between action and stillness, wisdom chooses stillness.",
+  "The piece hovers between two worlds. It chooses to stay.",
+  "Doubt is not weakness. It is the precursor to clarity.",
+  "The move retreats into the mind. More thought is needed.",
+  "A gentle pause. The piece returns to its meditation.",
+  "The way forward is unclear. And so, we wait.",
+]
+
+[illegal_move]
+lines = [
+  "That path does not exist. The piece cannot travel there.",
+  "The rules gently decline. That move is not permitted.",
+  "An impossible journey. The piece must find another way.",
+  "The board whispers no. That move defies the order.",
+  "Harmony requires following the path. That move strays.",
+  "The piece cannot defy its nature. Try another way.",
+  "The laws of chess are immutable. That move is not valid.",
+  "An illegal move. Even freedom has boundaries.",
+  "The piece seeks a path that does not exist.",
+  "Against the grain of the universe. That move cannot be.",
+  "The board rejects disharmony. Find the correct path.",
+  "That square is beyond reach. The piece must obey its nature.",
+  "The rules are the riverbanks. They guide, not constrain.",
+  "Not this way. The piece has its own truth to follow.",
+  "An impossible step. Return to what is possible.",
+  "The piece dreams of that square, but cannot reach it.",
+  "The way is closed. Seek another opening.",
+  "Nature does not permit that move. Listen to the board.",
+  "Stillness is preferable to an impossible move.",
+  "The rules are clear. That journey is not allowed.",
+]

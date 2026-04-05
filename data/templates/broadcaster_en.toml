@@ -1,0 +1,828 @@
+# Broadcaster voice pack — Sports commentary style
+# Variables: {piece}, {from}, {to}, {captured}, {move}, {move_number}, {player}, {opponent}, {phase}, {opening_name}, {eval_change}, {material_diff}, {target1}, {target2}, {pawn_file}
+
+[blunder]
+lines = [
+  "Oh no! That's a terrible blunder! The position just collapsed!",
+  "What a mistake! You hate to see it at this level!",
+  "Unbelievable! That move just threw away the advantage!",
+  "{player} blunders with {move}! That {piece} move is going to be costly!",
+  "Oh dear, {move} is a serious error. {opponent} must be thrilled!",
+  "That {piece} to {to} is a blunder! The engine is screaming!",
+  "What was {player} thinking with {move}? That's a gift!",
+  "{move}?! The {piece} had no business going to {to}!",
+  "A devastating blunder from {player}! The advantage swings dramatically!",
+  "The {piece} move to {to} will haunt {player} for the rest of this game!",
+  "That is NOT the move! {player} drops material with {move}!",
+  "Oh no, {move}! That {piece} was needed on a much better square!",
+  "Blunder alert! {player}'s {piece} to {to} changes everything!",
+  "You can feel the heartbreak! {move} is a game-changing error!",
+  "That's going to leave a mark! {player} blunders with the {piece}!",
+  "{move} — and just like that, the evaluation flips completely!",
+  "The {piece} to {to} is a catastrophic mistake by {player}!",
+  "I cannot believe what I just saw! {move} throws it all away!",
+  "A moment of madness! {player} plays {move} and the crowd gasps!",
+  "That {piece} on {to} is a sitting duck now! What a blunder!",
+  "The computer says that's minus {eval_change} pawns! Devastating!",
+  "Oh, {player} is going to regret that {piece} move for a long time!",
+  "Textbook blunder! The {piece} walks right into trouble on {to}!",
+  "And there it is — the decisive mistake! {move} from {player}!",
+  "How did {player} miss that? {move} loses material immediately!",
+  "That's a howler! {move} drops the {piece} into a losing position!",
+  "Panic move? {player} plays {move} and the position crumbles!",
+  "The {piece} on {to} is hanging! {player} must have overlooked something!",
+  "A real head-scratcher! Why {move}? That loses on the spot!",
+  "Critical error at move {move_number}! {player} is in deep trouble now!",
+  "Oh, that's painful to watch! {move} is a serious miscalculation!",
+  "The {piece} move is a disaster! {player} just lost the thread!",
+  "Not like this! {player} crumbles with {move} in the {phase}!",
+  "That {piece} to {to} is exactly what {opponent} was hoping for!",
+  "Ouch! {move} and the position is beyond repair for {player}!",
+  "A moment {player} would love to take back! {move} is terrible!",
+  "The audience groans! {move} is a clear blunder by {player}!",
+  "Self-destruction from {player}! The {piece} move loses everything!",
+  "That's the kind of move that ends games! {move} from {player}!",
+  "What a collapse! {player} goes from winning to losing with {move}!",
+  "You could hear a pin drop! {move} is a shock blunder!",
+  "{player} cracks under pressure! {move} is simply bad!",
+  "No no no! The {piece} to {to} allows a devastating reply!",
+  "A moment of blindness from {player}! {move} drops the advantage!",
+  "That {piece} was the wrong piece to move! Big mistake!",
+  "This is the kind of blunder that haunts players at night!",
+  "Absolutely tragic! {move} turns a good position into a lost one!",
+  "The {piece} on {to} is completely misplaced! What happened there?",
+  "An error of the highest order! {player} stumbles with {move}!",
+  "And the crowd can't believe it! {move} — a clear blunder!",
+]
+
+[brilliant]
+lines = [
+  "What a move! Absolutely brilliant! The crowd goes wild!",
+  "Incredible! That's the kind of move that makes chess history!",
+  "Pure genius! You won't see a better move than that today!",
+  "Magnificent! {player} plays {move} and it's a thing of beauty!",
+  "{move}! The {piece} to {to} is absolutely inspired!",
+  "That is a STUNNING move! {player} finds {move} at the critical moment!",
+  "Wow! The {piece} to {to} — did {player} calculate all that?!",
+  "Brilliance from {player}! {move} changes the entire complexion!",
+  "Take a picture of that move! {move} is one for the highlight reel!",
+  "The {piece} lands on {to} with surgical precision! Brilliant!",
+  "{player} unleashes {move}! I did NOT see that coming!",
+  "A flash of genius! The {piece} move to {to} is devastating!",
+  "That's a candidate for move of the tournament! {move}!",
+  "Chess at its finest! {player} plays the incredible {move}!",
+  "If there was ever a double-exclam move, {move} is it!",
+  "The engine approves! {move} is the only move that works here!",
+  "Absolutely spectacular! {player}'s {piece} to {to} is pure class!",
+  "You can study this move in textbooks! {move} from {player}!",
+  "A masterclass in calculation! {move} is deeply impressive!",
+  "Standing ovation material! {player} finds the brilliant {move}!",
+  "{move}! The kind of move that separates the great from the good!",
+  "Jaw-dropping! The {piece} sacrifice — or is it? — to {to}!",
+  "That's not just good, that's GREAT! {player} plays {move}!",
+  "A creative masterpiece! {move} shows incredible vision!",
+  "How deep did {player} have to calculate to find {move}? Remarkable!",
+  "The {piece} move to {to} is an absolute stunner!",
+  "This is why we watch chess! {move} is breathtaking!",
+  "Genius-level play from {player}! {move} is computer-like!",
+  "The move of the game! {move} will be analyzed for years!",
+  "{player} plays {move} with such confidence! And rightly so!",
+  "I've rarely seen a move this strong! {move} is incredible!",
+  "What a find! {move} from {player} completely turns the tables!",
+  "The {piece} hits {to} like a thunderbolt! Amazing!",
+  "Nobody else would have found {move} in that position!",
+  "Instinct or calculation? Either way, {move} is perfect!",
+  "A move that sends shivers down your spine! {move}!",
+  "The {piece} to {to} shows why {player} is so dangerous!",
+  "That {piece} move demands a round of applause! Superb!",
+  "Cold-blooded brilliance! {player} calmly plays {move}!",
+  "The crowd erupts! {move} from {player} is world-class!",
+  "An aesthetic triumph! The {piece} on {to} is poetry in motion!",
+  "I need to see that again! {move} is unbelievable!",
+  "Prepare to be amazed — {move} from {player} is outrageous!",
+  "The silicon engine and {player} agree: {move} is the one!",
+  "Quiet genius! {move} looks simple but the depth is staggering!",
+  "Houdini couldn't escape what {player} just created with {move}!",
+  "That {piece} to {to} was hiding in plain sight! Brilliant find!",
+  "Electric! {move} sends a bolt through the position!",
+  "Deep preparation or raw talent? {move} is simply the best!",
+  "A move for the ages! {player}'s {move} will be remembered!",
+]
+
+[mistake]
+lines = [
+  "That's going to be costly. A significant mistake there.",
+  "Oh, that's not what you want to see. A real miss.",
+  "{player} plays {move} — not the best choice here.",
+  "The {piece} to {to} is a mistake. There was something better.",
+  "A slip from {player}! {move} gives up some of the advantage.",
+  "That {piece} move isn't ideal. {player} had stronger options.",
+  "{move} is a misstep. The engine preferred something else entirely.",
+  "Not the tightest play from {player}. {move} is inaccurate.",
+  "A mistake at move {move_number}! {player} loses ground with {move}.",
+  "{player}'s {piece} to {to} — that's going to cost a bit of evaluation.",
+  "The {piece} should have stayed put. {move} is a clear mistake.",
+  "Questionable! {move} from {player} doesn't hold up to scrutiny.",
+  "That one stings a little. {move} was not the right call.",
+  "A costly inaccuracy from {player}. The {piece} move to {to} weakens the position.",
+  "{move} and the advantage shrinks. {player} needed to be more precise.",
+  "The engine winces! {move} drops about {eval_change} pawns of advantage.",
+  "Second-best move syndrome! {player} plays {move} instead of the killer.",
+  "That {piece} to {to} misses the point of the position.",
+  "A miss from {player}. {move} lets {opponent} back into the game.",
+  "Not {player}'s finest moment. {move} is a noticeable error.",
+  "The {piece} move to {to} — you can see why it's tempting, but it's wrong.",
+  "A human mistake. {move} looks natural but the computer disagrees.",
+  "Pressure getting to {player}? {move} is below the standard we've seen.",
+  "That's a wobble from {player}. {move} gives {opponent} counterplay.",
+  "The {piece} was better placed before {move}. A backwards step.",
+  "A lapse in concentration? {move} isn't up to {player}'s usual level.",
+  "Close but no cigar! {move} just misses the mark.",
+  "The {piece} move to {to} — it looks okay but there's a subtle flaw.",
+  "A mistake that {opponent} should be able to exploit. {move} was soft.",
+  "If {player} could take that back, they would. {move} was wrong.",
+]
+
+[inaccuracy]
+lines = [
+  "Not the most precise move. Slightly off the mark.",
+  "A small slip there. The computer prefers something else.",
+  "The {piece} to {to} isn't quite right. A minor inaccuracy.",
+  "{move} is okay, but {player} had something sharper available.",
+  "A slight imprecision from {player}. Not the end of the world.",
+  "The {piece} move could have been better. A tiny edge lost.",
+  "{move} — close to the best, but not quite there.",
+  "The engine suggests a different approach. {move} is second-rate.",
+  "A minor slip from {player} with the {piece}. Still playable.",
+  "Not the most accurate. {move} is a touch imprecise.",
+  "{player} drifts slightly with {move}. The position remains complex.",
+  "The {piece} to {to} — a reasonable try but not optimal.",
+  "A hair off the best line. {move} is serviceable but not sharp.",
+  "Minor inaccuracy at move {move_number}. {player} lets a bit slip.",
+  "The {piece} move is fine, but {player} could've been more clinical.",
+  "{move} doesn't quite hit the bullseye. Close though.",
+  "A small concession from {player}. The {piece} might regret {to}.",
+  "Not terrible, not great. {move} is a slight step down.",
+  "The engine wanted something different. {move} is a touch soft.",
+  "Room for improvement there. {move} gives {opponent} a small chance.",
+  "A microscopic error. {move} loses a fraction of the advantage.",
+  "Playable, but not best. {player} could've squeezed more out of this.",
+  "The {piece} to {to} — not wrong, but not right either.",
+  "A minor wobble. {move} is the kind of move you get away with sometimes.",
+  "Slightly off key. {move} from {player} isn't the sharpest.",
+  "{player} settles for {move}. It's fine, but there was more juice.",
+  "An imprecision that the engine notices but humans might not.",
+  "The {piece} to {to} isn't the best square. Small things matter.",
+  "A forgivable inaccuracy. {move} keeps the game going.",
+  "Just a touch passive. {move} lets the initiative slip slightly.",
+]
+
+[capture]
+lines = [
+  "Takes! And the material balance shifts!",
+  "An exchange! Let's see how this plays out!",
+  "Captures! The pieces are flying off the board!",
+  "{piece} takes the {captured} on {to}! A fair trade?",
+  "{player} captures the {captured}! {move}!",
+  "The {captured} falls! {player}'s {piece} strikes on {to}!",
+  "Bang! {piece} takes {captured} on {to}! No hesitation!",
+  "The {captured} is gone! {player} grabs it with the {piece}!",
+  "{move}! The {captured} on {to} is no more!",
+  "Material changes hands! {player} takes the {captured}!",
+  "Off comes the {captured}! {player} plays {move}!",
+  "The {piece} swoops in and takes the {captured} on {to}!",
+  "A clean capture! {player}'s {piece} eliminates the {captured}!",
+  "Exchanges on {to}! The {captured} comes off the board!",
+  "The {captured} falls to {player}'s {piece}! Decisive capture!",
+  "{move} — and the {captured} is history!",
+  "A trade! {player} takes the {captured} with the {piece}!",
+  "Right into the teeth of it! {piece} captures on {to}!",
+  "No mercy! {player} grabs the {captured} immediately!",
+  "{player} doesn't hesitate — {piece} takes {captured}!",
+  "The {captured} on {to} was asking to be taken! {move}!",
+  "A key capture! {player}'s {piece} takes the {captured} on {to}!",
+  "Trading pieces! {piece} takes {captured}!",
+  "The {captured} departs! {player} plays {move}!",
+  "{move}! An important capture on {to}!",
+  "Action on {to}! {piece} captures the {captured}!",
+  "And the {captured} is removed! {player} plays {move}!",
+  "Fireworks! {piece} takes {captured} — the board is clearing!",
+  "A significant exchange! The {captured} falls on {to}!",
+  "The {piece} hunts down the {captured} on {to}!",
+  "Exchanges flowing now! {move} takes the {captured}!",
+  "A forced trade! {player}'s {piece} takes on {to}!",
+  "{player} simplifies with {move}! The {captured} is gone!",
+  "The {piece} pounces! {captured} eliminated on {to}!",
+  "Boom! {piece} takes {captured}! The position opens up!",
+  "A recapture on {to}! {piece} takes the {captured} right back!",
+  "The {captured} on {to} didn't last long! {move}!",
+  "Violence on the board! {piece} captures {captured}!",
+  "{move}! The {captured} falls and the position transforms!",
+  "Clinical! {player} takes the {captured} without blinking!",
+  "An inevitable capture! {piece} takes {captured} on {to}!",
+  "The pieces clash on {to}! {piece} takes {captured}!",
+  "A capture that changes the character of the game! {move}!",
+  "{player} grabs the {captured}! The balance shifts!",
+  "Trading down! {piece} captures the {captured} on {to}!",
+  "Contact! {piece} meets {captured} on {to}!",
+  "The {captured} is snatched! {move} from {player}!",
+  "{player} strikes! {piece} captures the {captured} on {to}!",
+  "Pieces collide on {to}! The {captured} comes off!",
+  "A crisp capture! {move} removes the {captured}!",
+]
+
+[check]
+lines = [
+  "Check! The king is under attack!",
+  "Check! And the king has to find safety!",
+  "{move}! Check! The {piece} fires at the king from {to}!",
+  "Check from the {piece}! {opponent}'s king is in trouble!",
+  "{player} delivers check with {move}! The king must move!",
+  "The {piece} gives check from {to}! Where does the king go?",
+  "Check! {player}'s {piece} zeroes in on the king!",
+  "A powerful check! {move} forces the king to react!",
+  "{piece} to {to} with check! The pressure is on!",
+  "Check! {opponent} has to deal with this immediately!",
+  "{move} — check! The {piece} targets the king from {to}!",
+  "The king is under fire! {player} plays {move} with check!",
+  "Discovered check? No — a direct check from the {piece}!",
+  "{player} throws in a check! {move} keeps the initiative!",
+  "The {piece} assaults the king from {to}! Check!",
+  "Can't ignore that! {move} is check and {opponent} must respond!",
+  "Check! The {piece} on {to} has the king in its sights!",
+  "A tempo-gaining check! {player} plays {move}!",
+  "The king is harassed! {piece} delivers check from {to}!",
+  "Check from {player}! {move} keeps the pressure building!",
+  "Another check! {piece} on {to} demands the king's attention!",
+  "{move}! Check! And {opponent} is running out of safe squares!",
+  "The {piece} gives check! {player} maintains the initiative!",
+  "Boom — check! {move} from {player}'s {piece}!",
+  "Check on the king! {opponent} needs to be careful here!",
+  "A stinging check! {piece} to {to} forces a response!",
+  "Check! {player} won't let up! {move}!",
+  "The king dodges again! {piece} check from {to}!",
+  "{move} with check! Every tempo counts here!",
+  "Relentless! {player} delivers yet another check with {move}!",
+  "The {piece} strikes with check! {to} is the launching pad!",
+  "Check! And {opponent}'s king is looking uncomfortable!",
+  "{player} plays {move} — check! The king is on the run!",
+  "A nasty check! The {piece} from {to} is perfectly placed!",
+  "Check! {move}! {opponent} can't catch a break!",
+  "The {piece} announces itself with a check on {to}!",
+  "In your face! {piece} checks the king from {to}!",
+  "{move}! Check! The {piece} is relentless!",
+  "A well-timed check from the {piece}! {opponent} must react!",
+  "The king is disturbed! {piece} to {to}, check!",
+  "Check! A forcing move from {player}! {move}!",
+  "Nowhere to hide! {piece} delivers check from {to}!",
+  "Check, check, check! {player} keeps the heat on with {move}!",
+  "A dangerous check! {move} from {player}'s {piece}!",
+  "{move}! The {piece} barks check from {to}!",
+  "Check! And the complications deepen! {move}!",
+  "The {piece} slides to {to} — check! Beautiful timing!",
+  "Check! {player} is in full control with {move}!",
+  "A punishing check! The {piece} owns {to}!",
+  "Can {opponent} survive this? {move} with check!",
+]
+
+[checkmate]
+lines = [
+  "CHECKMATE! What a finish! It's all over!",
+  "And that's checkmate, ladies and gentlemen! What a game!",
+  "MATE! The king has nowhere to go! Incredible!",
+  "Checkmate! {player} delivers the final blow with {move}!",
+  "It's OVER! {move} is checkmate! {player} wins!",
+  "The {piece} delivers checkmate on {to}! What a game!",
+  "CHECKMATE! {player}'s {piece} ends it on {to}! Brilliant finish!",
+  "And that's the game! {move} — checkmate! {player} triumphs!",
+  "The king falls! {move} is checkmate! What a performance by {player}!",
+  "MATE on {to}! {player}'s {piece} seals the deal! Extraordinary!",
+  "It's all over! {move} — CHECKMATE! The crowd goes wild!",
+  "{player} finishes with style! {move} — checkmate!",
+  "Nowhere to run, nowhere to hide! {move} is checkmate!",
+  "The final blow lands! {piece} to {to} — CHECKMATE!",
+  "A beautiful checkmate! {player} plays {move} and wins!",
+  "Check and MATE! {player}'s {piece} on {to} ends the battle!",
+  "Devastating! {move} is checkmate! {opponent} never saw it coming!",
+  "The king is cornered! {move} — checkmate! Game over!",
+  "What a way to finish! {player} mates with the {piece} on {to}!",
+  "Checkmate in the {phase}! {player} plays {move} to perfection!",
+  "The game concludes! {move} is a gorgeous checkmate!",
+  "That's the end! {piece} to {to} — checkmate! {player} wins!",
+  "MATE! {move}! The {piece} delivers the knockout punch!",
+  "A clinical finish! {player} checkmates with {move}!",
+  "The final chapter! {move} writes checkmate across the board!",
+  "It's over! {player}'s {piece} strikes the fatal blow on {to}!",
+  "Magnificent checkmate! {move} from {player} ends the contest!",
+  "No escape! {move} is checkmate! {player} takes the full point!",
+  "Game, set, and match! {move} — checkmate by {player}!",
+  "An emphatic finish! {piece} to {to} — CHECKMATE!",
+  "The king is trapped! {move} — and that is checkmate!",
+  "Checkmate at move {move_number}! {player} wins with {move}!",
+  "A textbook mating pattern! {piece} on {to} — game over!",
+  "The curtain falls! {move} is checkmate! What a battle!",
+  "MATE! {player} ends it with {move}! Stunning execution!",
+  "The {piece} lands the final punch on {to}! Checkmate!",
+  "{move}! Checkmate! {player} converts with precision!",
+  "And BREATHE! {move} is checkmate! {player} wins a thriller!",
+  "The finish line! {move} — checkmate! {player} is victorious!",
+  "A knockout! {piece} mates the king on {to}! Incredible!",
+  "Checkmate! {move}! The battle is decided!",
+  "It's mate! {player} plays {move} and {opponent} can resign!",
+  "{player} delivers checkmate with the {piece}! Pure brilliance!",
+  "Total domination! {move} — checkmate! {player} was flawless!",
+  "The king is surrounded! {piece} to {to} — CHECKMATE!",
+  "An instructive checkmate! {move} from {player} is textbook!",
+  "The end comes swiftly! {move} is checkmate!",
+  "Crushed! {player} mates with {move}! Not a chance for {opponent}!",
+  "A perfect finish! {piece} to {to} delivers checkmate!",
+  "{move} and it's over! Checkmate! What a game we witnessed!",
+]
+
+[quiet_move]
+lines = [
+  "A subtle positional move. Building for the future.",
+  "Quiet but effective. Improving the position.",
+  "A calm move. Sometimes the best moves don't look flashy.",
+  "{player} plays {move}. A quiet improving move.",
+  "The {piece} settles on {to}. Solid positional play.",
+  "{move} — nothing dramatic, but {player} improves the position.",
+  "The {piece} repositions to {to}. Patient play from {player}.",
+  "A modest but useful move. {move} keeps things ticking.",
+  "{player} maneuvers the {piece} to {to}. No rush.",
+  "Quiet chess from {player}. {move} is a steady improvement.",
+  "The {piece} finds a new home on {to}. Well played.",
+  "{move}. Not every move needs to be flashy. This one is functional.",
+  "A prophylactic move! {player} plays {move} to prevent threats.",
+  "The {piece} slides to {to}. Positional chess at its finest.",
+  "Patience from {player}. {move} improves without committing.",
+  "A waiting move. {player}'s {piece} on {to} bides its time.",
+  "{move} — strengthening the position one move at a time.",
+  "The {piece} to {to}. Calm, collected play from {player}.",
+  "Not every move is a thunderbolt. {move} is quiet but good.",
+  "{player} takes a moment to improve with {move}. Smart chess.",
+  "The {piece} reroutes to {to}. Long-term thinking from {player}.",
+  "A useful regrouping. {move} puts the {piece} where it belongs.",
+  "Steady as she goes. {player} plays {move}.",
+  "The {piece} lands on {to} — a flexible, multi-purpose square.",
+  "{move}. {player} is in no hurry. The position will come to them.",
+  "A subtle move. {piece} to {to} may look quiet, but there's a plan.",
+  "Positional mastery! {player}'s {move} is quiet but deep.",
+  "The {piece} improves to {to}. No fireworks, just good chess.",
+  "{player} opts for {move}. Slow and steady wins the race.",
+  "A consolidation move. {piece} to {to} shores up the position.",
+  "Nothing wrong with {move}. {player} keeps the game under control.",
+  "The {piece} to {to} — a move with many ideas behind it.",
+  "Calm waters. {player} plays {move} without creating drama.",
+  "A sophisticated maneuver. {piece} from {from} to {to}.",
+  "{move} from {player}. The kind of move a coach loves to see.",
+  "Improving the worst-placed piece! {piece} to {to}.",
+  "A tidy little move. {move} keeps everything in order.",
+  "{player} plays {move}. Sometimes restraint is the best policy.",
+  "The {piece} glides to {to}. Elegant simplicity.",
+  "A practical choice. {move} avoids complications.",
+  "The {piece} occupies {to}. A square it'll be happy on.",
+  "Measured play from {player}. {move} is a sensible approach.",
+  "{move} — a move that speaks of deep understanding.",
+  "The position breathes. {player} plays {move} calmly.",
+  "{player} repositions with {move}. The {piece} is better on {to}.",
+  "A maneuvering phase. {piece} to {to} is part of the plan.",
+  "No drama needed. {move} from {player} is textbook positional play.",
+  "Quiet strength. {player}'s {piece} occupies the perfect square on {to}.",
+  "The {piece} shifts to {to}. A move of quiet confidence.",
+  "{move}. The game continues. {player} stays solid.",
+]
+
+[time_pressure]
+lines = [
+  "The clock is ticking down! Pressure mounting!",
+  "Running very low on time here! Every second counts!",
+  "Time trouble! {player} needs to move faster!",
+  "The clock is {player}'s worst enemy right now!",
+  "Seconds ticking away! {player} plays {move} quickly!",
+  "Time pressure! {player} bangs out {move} with little thought!",
+  "The clock is screaming! {player} is almost in zeitnot!",
+  "Racing against the clock! {player} plays {move}!",
+  "Can {player} hold it together with so little time?",
+  "Speed chess now! {player} has to play on instinct!",
+  "The flag is about to fall! {move} from {player}!",
+  "Blitz mode activated! {player} plays {move} instantly!",
+  "Time, the great equalizer! {player} is feeling it now!",
+  "Under the gun! {player} makes {move} with seconds to spare!",
+  "The ticking clock adds another dimension! {move}!",
+  "Scramble time! {player} plays {move} in time trouble!",
+  "Can {player} find the right moves with the clock ticking?",
+  "Hurry! {player} is burning through the final seconds!",
+  "Time pressure errors incoming? {player} plays {move}!",
+  "The clock is the real opponent now! {move} from {player}!",
+  "{player} slams down {move}! No time to think!",
+  "Nail-biting stuff! {player} is down to fumes on the clock!",
+  "Playing on increment! {player} pushes {move} out fast!",
+  "A race against time! Can {player} convert before flagging?",
+  "The seconds melt away! {player} plays {move} hurriedly!",
+]
+
+[game_start]
+lines = [
+  "Welcome everyone! The game is about to begin!",
+  "And we're off! Let's see what unfolds today!",
+  "The pieces are set, the clocks are ready — let's go!",
+  "A new battle begins! Who will emerge victorious?",
+  "We're underway! The first moves are about to be made!",
+  "The board is set and the game begins! Exciting times ahead!",
+  "Players are ready — let the chess commence!",
+  "A fresh game! Let's see what both sides have prepared!",
+  "And here we go! A new chapter of chess begins!",
+  "The tension builds as we start a new game!",
+  "Game on! Let's see some great chess today!",
+  "The opening moves are coming! What will we see?",
+  "A battle of minds begins! Let's follow every move!",
+  "We're live! The game is underway!",
+  "From the starting position — let the battle commence!",
+  "Both sides are fresh and ready! The game begins now!",
+  "Chess time! The pieces stand ready for action!",
+  "A new contest! May the best player win!",
+  "And we kick off! What does each side have in store?",
+  "The game begins — every piece in its place, ready for war!",
+]
+
+[game_end]
+lines = [
+  "And that's the game! What a battle that was!",
+  "Game over! Thanks for watching, everyone!",
+  "The game concludes! What an instructive battle!",
+  "And we're done! A hard-fought game from both sides!",
+  "That's a wrap! Excellent chess from start to finish!",
+  "The game is over! Let's look back at the key moments!",
+  "And the result is in! What a game that was!",
+  "A decisive finish! The game comes to its natural end!",
+  "That's all, folks! A fantastic game of chess!",
+  "The battle ends! Both players gave their all!",
+  "Game complete! Chess at its dramatic best!",
+  "And that concludes our game! What a ride!",
+  "The final move has been played! Great chess from both sides!",
+  "It's over! An entertaining game from the first move to the last!",
+  "A fitting conclusion to an exciting game!",
+  "And there we have it! The game is finished!",
+  "That's the end! Chess never disappoints!",
+  "Full time! The game concludes after a thrilling battle!",
+  "The contest is over! Handshakes all around!",
+  "And that's that! What a show of chess we've witnessed!",
+]
+
+[phase]
+
+[phase.middlegame]
+lines = [
+  "We're transitioning into the middlegame now. The real battle begins!",
+  "And here comes the middlegame! The gloves are off!",
+  "Middlegame territory! This is where the fight happens!",
+  "The opening is behind us — now the real chess starts!",
+  "Into the middlegame we go! Plans need to be formed!",
+  "The position has entered the middlegame phase. Buckle up!",
+  "Middlegame! Time for concrete plans and combinations!",
+  "We're past the theory now — welcome to the middlegame!",
+  "The middlegame begins! Where will the battle unfold?",
+  "Strategy time! The middlegame is underway!",
+  "The opening gave way to a rich middlegame! Lots to play for!",
+  "A complex middlegame ahead! Both sides have chances!",
+  "The fight moves to the middlegame! Who has the better plan?",
+  "Middlegame chess! Tactics and strategy collide!",
+  "The middlegame structure is taking shape! Fascinating position!",
+]
+
+[phase.endgame]
+lines = [
+  "And we're in the endgame! Technique and precision are everything now!",
+  "Endgame time! Every pawn counts from here!",
+  "We've reached the endgame. Precision is paramount!",
+  "Into the endgame! The final phase of the battle!",
+  "Few pieces remain — welcome to the endgame!",
+  "The endgame begins! Can the advantage be converted?",
+  "Endgame! This is where technique separates the good from the great!",
+  "We're down to an endgame now. Every tempo matters!",
+  "The endgame phase! King activity becomes crucial!",
+  "Pieces are traded and we enter the endgame! Drama ahead!",
+  "An endgame battle! Who knows their technique better?",
+  "The board has cleared — endgame time! Precision chess ahead!",
+  "Into the final act! The endgame begins!",
+  "The endgame has arrived! Pawns are the stars now!",
+  "Time for endgame mastery! Every move is critical!",
+]
+
+[sacrifice]
+lines = [
+  "A sacrifice! Bold and aggressive! Let's see if it works!",
+  "Material goes down but the initiative goes up! What a sacrifice!",
+  "{player} sacrifices the {piece} on {to}! Incredible bravery!",
+  "A stunning sacrifice! {move} gives up material for the attack!",
+  "{player} throws in the {piece}! {move} — a speculative sacrifice!",
+  "The {piece} is offered! {player} plays {move} — will it pay off?",
+  "Material? Who needs it! {player} sacrifices with {move}!",
+  "Bold! {player} gives up the {piece} on {to} for the initiative!",
+  "A Greek gift? {player} sacrifices the {piece} with {move}!",
+  "{move}! The {piece} is sacrificed! Pure aggression from {player}!",
+  "Fortune favors the bold! {player} sacs the {piece} on {to}!",
+  "A positional sacrifice! {player} gives up material with {move}!",
+  "The {piece} is thrown into the fire! {move} from {player}!",
+  "{player} goes all in! The {piece} sacrifice on {to} is daring!",
+  "Not for the faint of heart! {player} sacrifices with {move}!",
+  "An exchange sacrifice! {player} gives up the {piece} on {to}!",
+  "The compensation better be real! {player} sacs with {move}!",
+  "A calculated sacrifice! {player}'s {piece} on {to} buys activity!",
+  "Trust the position! {player} plays the sacrifice {move}!",
+  "Chess at its most exciting! {player} sacrifices the {piece}!",
+  "{move}! A brave sacrifice from {player}! The {piece} goes!",
+  "Sacrificing the {piece} for the attack! {move} from {player}!",
+  "An inspirational sacrifice! {player} plays {move} without fear!",
+  "The {piece} is given up for something greater! {move}!",
+  "A piece sacrifice that demands attention! {move}!",
+  "Material is just a number! {player} sacs with {move}!",
+  "{player} lights the fuse with a {piece} sacrifice on {to}!",
+  "Dynamite! {player} sacrifices the {piece} and goes for glory!",
+  "Will it work? {player} throws the {piece} into the fire with {move}!",
+  "A sacrifice that will be debated for years! {move}!",
+]
+
+[fork]
+lines = [
+  "A fork! Two pieces under attack simultaneously!",
+  "{player}'s {piece} forks the {target1} and {target2}! Devastating!",
+  "Double attack! The {piece} on {to} hits both the {target1} and {target2}!",
+  "A nasty fork! {player}'s {piece} targets {target1} and {target2}!",
+  "The {piece} forks from {to}! {target1} and {target2} are both in danger!",
+  "Two for one! The {piece} attacks both the {target1} and {target2}!",
+  "{move}! A crushing fork! {target1} and {target2} can't both survive!",
+  "Fork! The {piece} on {to} is hitting the {target1} and {target2}!",
+  "{player} plants the {piece} on {to} — forking {target1} and {target2}!",
+  "A tactical shot! {piece} forks the {target1} and {target2}!",
+  "One piece, two targets! The {piece} forks {target1} and {target2}!",
+  "Double trouble! {piece} attacks {target1} and {target2} from {to}!",
+  "{move}! A deadly fork! Something has to give!",
+  "The {piece} finds the perfect fork square on {to}! {target1} and {target2}!",
+  "Classic fork! {player}'s {piece} hits {target1} and {target2} at once!",
+  "Material is dropping! {piece} forks {target1} and {target2}!",
+  "A textbook fork! The {piece} on {to} attacks both {target1} and {target2}!",
+  "{player} unleashes a fork! {target1} and {target2} — choose one to save!",
+  "Tactical fireworks! {piece} forks the {target1} and the {target2}!",
+  "A winning fork! {move} attacks {target1} and {target2} simultaneously!",
+  "Can't save them both! The {piece} forks {target1} and {target2}!",
+  "{player} finds the fork! {piece} to {to} hits {target1} and {target2}!",
+  "A family fork! The {piece} terrorizes {target1} and {target2}!",
+  "Double attack from the {piece}! {target1} and {target2} are both hanging!",
+  "The {piece} on {to} — what a fork! {target1} and {target2} are toast!",
+]
+
+[pin]
+lines = [
+  "Pinned! That piece is completely stuck!",
+  "A pin! {player}'s {target2} pins the {target1} to the king!",
+  "The {target1} is pinned! It can't move without exposing the king!",
+  "{player} establishes a pin! The {target1} is frozen in place!",
+  "Pinned and helpless! The {target1} can't budge!",
+  "A nasty pin! {player}'s {target2} has the {target1} stuck!",
+  "The {target1} is pinned to the king! {player}'s {target2} does the job!",
+  "You can't move that {target1}! It's pinned by the {target2}!",
+  "A strategic pin! The {target1} is paralyzed!",
+  "The {target2} establishes a pin on the {target1}! Very strong!",
+  "Pinned! The {target1} is stuck defending the king!",
+  "That {target1} isn't going anywhere! Pinned by the {target2}!",
+  "An absolute pin! The {target1} can't legally move!",
+  "The pressure of the pin! {target1} is immobilized!",
+  "A classic pin! The {target2} holds the {target1} hostage!",
+  "The {target1} is nailed down! {player}'s {target2} has it pinned!",
+  "A pin that could decide the game! The {target1} is stuck!",
+  "X-ray attack! The {target2} pins the {target1} to the king!",
+  "No escape for the {target1}! Pinned by {player}'s {target2}!",
+  "The {target1} is a liability — pinned to the king by the {target2}!",
+  "A powerful pin! {player}'s {target2} dominates the {target1}!",
+  "Stuck like glue! The {target1} can't move — it's pinned!",
+  "The pin is devastating! The {target1} is out of the game!",
+  "An annoying pin! {player}'s {target2} keeps the {target1} tied down!",
+  "That pin is going to cost material! The {target1} can't escape!",
+]
+
+[pawn_structure]
+lines = [
+  "An isolated pawn appears! That could be a target later.",
+  "The {pawn_file}-pawn is isolated! A potential weakness in the structure.",
+  "{player}'s pawn on the {pawn_file}-file stands alone! An isolani!",
+  "Pawn structure alert! The {pawn_file}-pawn has no neighbors!",
+  "An isolated {pawn_file}-pawn! That's a long-term weakness!",
+  "The {pawn_file}-file pawn is isolated. {opponent} will target it!",
+  "A structural weakness! {player}'s {pawn_file}-pawn is a loner!",
+  "That {pawn_file}-pawn is going to need babysitting! It's isolated!",
+  "An isolani on the {pawn_file}-file! Both a strength and weakness!",
+  "{player} accepts an isolated pawn on {pawn_file}. Bold choice!",
+  "The {pawn_file}-pawn stands alone! Will it be strong or weak?",
+  "Structural damage! The {pawn_file}-pawn is now isolated!",
+  "An isolated pawn on {pawn_file}! The position is unbalanced!",
+  "That {pawn_file}-pawn will be a topic of debate! Isolated!",
+  "The pawn structure is compromised! Isolated {pawn_file}-pawn!",
+  "A classic isolani on {pawn_file}! Dynamic potential but static weakness!",
+  "{player} creates an isolated pawn. High risk, high reward!",
+  "The {pawn_file}-pawn is all alone! Weakness or strength?",
+  "Pawn structure matters! The isolated {pawn_file}-pawn could be key!",
+  "Watch that {pawn_file}-pawn! It's isolated and could become a target!",
+]
+
+[opening]
+
+[opening.sicilian_najdorf]
+lines = [
+  "The Sicilian Najdorf! One of the sharpest openings in chess!",
+  "Najdorf time! Get ready for some serious theoretical battles!",
+  "The Najdorf Sicilian! Bobby Fischer's weapon of choice!",
+  "We're in Najdorf territory! This is going to be explosive!",
+  "The Sicilian Najdorf — fighting chess guaranteed!",
+]
+
+[opening.ruy_lopez]
+lines = [
+  "The Ruy Lopez! A classic that's stood the test of time!",
+  "The Spanish Game! Five centuries of chess wisdom right here!",
+  "Ruy Lopez on the board! One of the most enduring openings!",
+  "The Spanish! A battle-tested opening for all levels!",
+  "We see the Ruy Lopez! A rich and complex opening!",
+]
+
+[opening.italian_game]
+lines = [
+  "The Italian Game! Classic development in the open games!",
+  "The Giuoco Piano! A natural and logical approach!",
+  "Italian Game territory! Time for central pawn battles!",
+  "The Italian! A crowd favorite at every level!",
+]
+
+[opening.queens_gambit]
+lines = [
+  "The Queen's Gambit! A fight for the center begins!",
+  "Queen's Gambit! Will it be accepted or declined?",
+  "The Queen's Gambit — sophisticated and strategically rich!",
+  "QGD territory! Classical chess at its finest!",
+]
+
+[opening.french_defense]
+lines = [
+  "The French Defense! Solid and resilient!",
+  "The French! A fortress-like approach from the defender!",
+  "French Defense on the board! Light-squared strategy ahead!",
+]
+
+[opening.caro_kann_defense]
+lines = [
+  "The Caro-Kann! One of the most reliable defenses!",
+  "Caro-Kann Defense! Solid as a rock!",
+  "The Caro-Kann — the thinking player's defense!",
+]
+
+[opening.kings_indian_defense]
+lines = [
+  "The King's Indian! Get ready for a kingside storm!",
+  "King's Indian Defense! One of the most dynamic openings!",
+  "The KID! A counterattacking weapon with teeth!",
+]
+
+[opening.english_opening]
+lines = [
+  "The English Opening! A flexible and modern approach!",
+  "The English! Strategic complexity from move one!",
+]
+
+[opening.scotch_game]
+lines = [
+  "The Scotch Game! An open and tactical battle ahead!",
+  "The Scotch! Direct and confrontational!",
+]
+
+[opening.slav_defense]
+lines = [
+  "The Slav Defense! Rock-solid at the highest level!",
+  "The Slav! A reliable weapon against the Queen's Gambit!",
+]
+
+[opening.dutch_defense]
+lines = [
+  "The Dutch Defense! An aggressive stance from the start!",
+  "The Dutch! Unbalancing the position immediately!",
+]
+
+[opening.pirc_defense]
+lines = [
+  "The Pirc Defense! A hypermodern approach!",
+  "The Pirc! Letting White build the center before striking!",
+]
+
+[opening.grunfeld_defense]
+lines = [
+  "The Grunfeld Defense! Preparing to demolish White's center!",
+  "The Grunfeld! Dynamic counterplay is the name of the game!",
+]
+
+[opening.nimzo_indian_defense]
+lines = [
+  "The Nimzo-Indian! One of the most respected openings!",
+  "Nimzo-Indian Defense! Strategic chess at the highest level!",
+]
+
+[opening.queens_indian_defense]
+lines = [
+  "The Queen's Indian! A flexible and solid system!",
+  "Queen's Indian Defense! Controlling key squares subtly!",
+]
+
+[opening.london_system]
+lines = [
+  "The London System! Solid and systematic!",
+  "The London! A practical and reliable opening choice!",
+]
+
+[opening.kings_gambit]
+lines = [
+  "The King's Gambit! Romantic chess is alive!",
+  "The King's Gambit! Bold and aggressive from the start!",
+]
+
+[opening.vienna_game]
+lines = [
+  "The Vienna Game! A flexible approach to the open game!",
+  "The Vienna! Setting up for a central strike!",
+]
+
+[opening.scandinavian_defense]
+lines = [
+  "The Scandinavian! An immediate challenge to White's center!",
+  "The Scandinavian Defense! Direct and to the point!",
+]
+
+[opening.petroff_defense]
+lines = [
+  "The Petroff Defense! Symmetrical and solid!",
+  "The Russian Game! A rock-solid defensive choice!",
+]
+
+[opening.philidor_defense]
+lines = [
+  "The Philidor Defense! A solid pawn structure approach!",
+  "The Philidor! Named after one of history's great players!",
+]
+
+[opening.benoni_defense]
+lines = [
+  "The Benoni! Dynamic and counterattacking!",
+  "Benoni Defense! Unbalanced play from the start!",
+]
+
+[opening.catalan_opening]
+lines = [
+  "The Catalan! A sophisticated positional opening!",
+  "Catalan Opening! The fianchettoed bishop is the star!",
+]
+
+[hesitation]
+lines = [
+  "A moment of hesitation there. Changed their mind!",
+  "Touch and... no, back it goes. Reconsidering.",
+  "Picked it up, put it back. Still thinking.",
+  "A little indecision on the board. That's chess!",
+  "Second thoughts! The piece goes back where it was.",
+  "Almost committed to a move there. Not yet!",
+  "Hovering over the board... and decides against it.",
+  "The hand wavers! Back to square one, literally.",
+  "A moment of doubt. The piece returns home.",
+  "Interesting — they considered it and changed course.",
+  "That's the sign of a careful player. Think it through!",
+  "The hesitation tells a story. Something doesn't feel right.",
+  "Reaching for the piece... and pulling back. Tension!",
+  "Not quite ready to commit. The piece stays put.",
+  "A false start! The thinking continues.",
+  "The internal debate rages on. No move yet.",
+  "Almost! But no — they want to calculate further.",
+  "You can see the wheels turning. Not convinced yet.",
+  "A test lift! Feeling the weight of the decision.",
+  "The hand trembles with possibility. But not this time.",
+]
+
+[illegal_move]
+lines = [
+  "That's not a legal move! Try again!",
+  "Nope! That piece can't go there. Have another look.",
+  "Illegal move detected! The rules say no to that one.",
+  "Hold on — that's not how that piece moves!",
+  "The rules of chess disagree with that decision!",
+  "That move isn't in the rulebook! Back to the drawing board.",
+  "Whoa, can't do that! That piece has different ideas.",
+  "The chess gods reject that move! Try something else.",
+  "Not legal! Check the piece's movement rules.",
+  "That's not going to fly! The piece belongs elsewhere.",
+  "Flagged! That's an illegal move attempt.",
+  "Nice try, but the rules say otherwise!",
+  "The board says no! That's not a valid move.",
+  "Oops! That piece can't make that journey.",
+  "Illegal! The laws of chess are firm on this one.",
+  "That move breaks the rules! Give it another thought.",
+  "The arbiter would stop that one! Not legal.",
+  "Can't place there! That's not how it works.",
+  "Invalid move! Check your lines of attack.",
+  "The pieces have rules to follow! That's not one of them.",
+]

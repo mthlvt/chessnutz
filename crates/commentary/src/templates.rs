@@ -2,9 +2,15 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use rand::seq::IndexedRandom;
+use regex::Regex;
 use serde::Deserialize;
 
 use crate::classify::CommentaryTrigger;
+
+/// Context variables for template rendering.
+/// Keys are variable names (e.g., "piece", "from", "captured").
+/// Templates referencing variables not in the context are skipped.
+pub type TemplateContext = HashMap<String, String>;
 
 /// Voice pack manifest (manifest.toml)
 #[derive(Debug, Clone, Deserialize)]
@@ -87,7 +93,7 @@ impl TemplatePack {
             language: language.to_string(),
             templates,
             cooldown: HashMap::new(),
-            cooldown_size: 3,
+            cooldown_size: 10,
         })
     }
 
@@ -151,6 +157,82 @@ impl TemplatePack {
         None
     }
 
+    /// Select a commentary line with variable substitution.
+    /// Templates referencing variables not in `ctx` are filtered out.
+    pub fn select_with_context(
+        &mut self,
+        trigger: &CommentaryTrigger,
+        ctx: &TemplateContext,
+    ) -> Option<String> {
+        let key = trigger.template_key();
+        self.select_by_key_with_context(&key, ctx)
+    }
+
+    /// Select a line by key with context filtering and substitution.
+    pub fn select_by_key_with_context(&mut self, key: &str, ctx: &TemplateContext) -> Option<String> {
+        let lines = self.templates.get(key)?;
+        if lines.is_empty() {
+            return None;
+        }
+
+        // Filter to lines whose {var} references are all satisfied by ctx
+        let var_re = Regex::new(r"\{(\w+)\}").unwrap();
+        let eligible: Vec<usize> = (0..lines.len())
+            .filter(|&i| {
+                var_re.captures_iter(&lines[i]).all(|cap| {
+                    ctx.contains_key(&cap[1])
+                })
+            })
+            .collect();
+
+        if eligible.is_empty() {
+            return None;
+        }
+
+        let cooldown = self.cooldown.entry(key.to_string()).or_default();
+
+        // Find eligible indices not on cooldown
+        let available: Vec<usize> = eligible
+            .iter()
+            .copied()
+            .filter(|i| !cooldown.contains(i))
+            .collect();
+
+        let mut rng = rand::rng();
+
+        let idx = if available.is_empty() {
+            // All eligible on cooldown, reset and pick from eligible
+            cooldown.clear();
+            eligible[0]
+        } else {
+            *available.choose(&mut rng).unwrap()
+        };
+
+        // Add to cooldown
+        cooldown.push(idx);
+        if cooldown.len() > self.cooldown_size {
+            cooldown.remove(0);
+        }
+
+        // Substitute variables
+        let rendered = render_template(&lines[idx], ctx);
+        Some(rendered)
+    }
+
+    /// Select best template with context, trying triggers in priority order.
+    pub fn select_best_with_context(
+        &mut self,
+        triggers: &[CommentaryTrigger],
+        ctx: &TemplateContext,
+    ) -> Option<(CommentaryTrigger, String)> {
+        for trigger in triggers {
+            if let Some(line) = self.select_with_context(trigger, ctx) {
+                return Some((trigger.clone(), line));
+            }
+        }
+        None
+    }
+
     /// Check if templates exist for a given trigger
     pub fn has_template(&self, trigger: &CommentaryTrigger) -> bool {
         let key = trigger.template_key();
@@ -168,6 +250,16 @@ impl TemplatePack {
     }
 }
 
+/// Substitute `{var}` placeholders in a template string with values from context.
+fn render_template(template: &str, ctx: &TemplateContext) -> String {
+    let var_re = Regex::new(r"\{(\w+)\}").unwrap();
+    var_re
+        .replace_all(template, |caps: &regex::Captures| {
+            ctx.get(&caps[1]).cloned().unwrap_or_default()
+        })
+        .into_owned()
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum TemplateError {
     #[error("failed to parse template TOML: {0}")]
@@ -178,363 +270,20 @@ pub enum TemplateError {
 
 /// Built-in pirate voice pack templates (English)
 pub fn builtin_pirate_en() -> TemplatePack {
-    let toml = r#"
-[blunder]
-lines = [
-  "Arrr, that be a move worthy of walkin' the plank!",
-  "Shiver me timbers, what was that?!",
-  "Even a barnacle wouldn't make that move!",
-  "Davy Jones himself would cringe at that blunder!",
-]
-
-[brilliant]
-lines = [
-  "By Blackbeard's ghost, that was genius!",
-  "A treasure of a move, that one!",
-  "Now THAT be a move fit for a pirate king!",
-  "Yo ho ho! What a brilliant strike!",
-]
-
-[mistake]
-lines = [
-  "That be a costly error, matey.",
-  "Arr, the ship be takin' on water with that one.",
-  "Not the finest moment on the seven seas.",
-]
-
-[inaccuracy]
-lines = [
-  "A slight misstep on the quarterdeck.",
-  "Could've charted a better course there, matey.",
-  "The compass was a wee bit off on that one.",
-]
-
-[capture]
-lines = [
-  "Plundered! Another piece walks the plank!",
-  "Arr, a fine capture! Add it to the treasure chest!",
-  "Board their ship! Take everything!",
-  "Another soul claimed by the deep!",
-]
-
-[check]
-lines = [
-  "The king be under fire! Batten down the hatches!",
-  "Check! The cannons are aimed at the king!",
-  "Arr, the king must flee! Check!",
-]
-
-[checkmate]
-lines = [
-  "Checkmate! The king has been captured! Arr!",
-  "Game over, matey! That be checkmate!",
-  "The king falls! Victory belongs to the pirate!",
-  "Yo ho ho and a bottle of checkmate!",
-]
-
-[quiet_move]
-lines = [
-  "A calm sea before the storm, matey.",
-  "Steady as she goes...",
-  "The waters be quiet... for now.",
-  "A patient pirate be a dangerous pirate.",
-]
-
-[time_pressure]
-lines = [
-  "The hourglass be runnin' low, matey!",
-  "Hurry! The tide waits for no pirate!",
-  "Time be runnin' out faster than rum at a tavern!",
-]
-
-[game_start]
-lines = [
-  "Hoist the colors! The battle begins!",
-  "All hands on deck! Let the game commence!",
-  "Set sail for glory, matey!",
-]
-
-[game_end]
-lines = [
-  "And so the battle ends. Until next time, matey!",
-  "Lower the anchor. The game be done.",
-  "A fine voyage that was! Arr!",
-]
-
-[phase.middlegame]
-lines = [
-  "The battle be heatin' up! Into the middlegame we sail!",
-  "No more pleasantries! The real fight begins!",
-]
-
-[phase.endgame]
-lines = [
-  "We be in the endgame now, matey. Every move counts!",
-  "The final chapter! Only the bravest survive!",
-]
-
-[pawn_structure]
-lines = [
-  "That pawn be standin' alone like a castaway!",
-  "A lonely pawn, separated from its crew.",
-]
-
-[sacrifice]
-lines = [
-  "A bold sacrifice! Risk it all for glory!",
-  "Givin' up treasure for a greater prize! Arr!",
-]
-
-[fork]
-lines = [
-  "A fork! Two targets, one cannonball! Arr!",
-  "The pirate strikes two ships at once!",
-]
-
-[pin]
-lines = [
-  "Pinned down like a ship in dry dock!",
-  "Can't move without sinkin'! That be a nasty pin!",
-]
-
-[opening]
-
-[opening.sicilian_najdorf]
-lines = [
-  "The Sicilian Najdorf! A pirate's favorite — full of traps and treasure!",
-  "Najdorf! Now we be sailin' into dangerous waters!",
-]
-
-[opening.ruy_lopez]
-lines = [
-  "The Ruy Lopez! A classic opening, like an old treasure map!",
-  "The Spanish game! Named after a land-lubber, but still a fine choice!",
-]
-
-[opening.italian_game]
-lines = [
-  "The Italian! Like a fine bottle of rum from the Mediterranean!",
-]
-
-[opening.queens_gambit]
-lines = [
-  "The Queen's Gambit! Offerin' up a pawn like bait on a hook!",
-]
-
-[opening.french_defense]
-lines = [
-  "The French Defense! Solid as a fortress, but where be the cannons?",
-]
-
-[opening.caro_kann_defense]
-lines = [
-  "The Caro-Kann! Built like a sturdy ship — hard to sink!",
-]
-
-[opening.kings_indian_defense]
-lines = [
-  "The King's Indian! Preparing for a storm on the kingside!",
-]
-"#;
-
+    let toml = include_str!("../../../data/templates/pirate_en.toml");
     TemplatePack::from_toml("pirate", "en", toml).expect("builtin pirate templates should parse")
 }
 
-/// Built-in sports broadcaster voice pack templates (English)
+/// Built-in sports broadcaster voice pack templates (English) — default voice pack
 pub fn builtin_broadcaster_en() -> TemplatePack {
-    let toml = r#"
-[blunder]
-lines = [
-  "Oh no! That's a terrible blunder! The position just collapsed!",
-  "What a mistake! You hate to see it at this level!",
-  "Unbelievable! That move just threw away the advantage!",
-]
-
-[brilliant]
-lines = [
-  "What a move! Absolutely brilliant! The crowd goes wild!",
-  "Incredible! That's the kind of move that makes chess history!",
-  "Pure genius! You won't see a better move than that today!",
-]
-
-[mistake]
-lines = [
-  "That's going to be costly. A significant mistake there.",
-  "Oh, that's not what you want to see. A real miss.",
-]
-
-[inaccuracy]
-lines = [
-  "Not the most precise move. Slightly off the mark.",
-  "A small slip there. The computer prefers something else.",
-]
-
-[capture]
-lines = [
-  "Takes! And the material balance shifts!",
-  "An exchange! Let's see how this plays out!",
-  "Captures! The pieces are flying off the board!",
-]
-
-[check]
-lines = [
-  "Check! The king is under attack!",
-  "Check! And the king has to find safety!",
-]
-
-[checkmate]
-lines = [
-  "CHECKMATE! What a finish! It's all over!",
-  "And that's checkmate, ladies and gentlemen! What a game!",
-  "MATE! The king has nowhere to go! Incredible!",
-]
-
-[quiet_move]
-lines = [
-  "A subtle positional move. Building for the future.",
-  "Quiet but effective. Improving the position.",
-  "A calm move. Sometimes the best moves don't look flashy.",
-]
-
-[time_pressure]
-lines = [
-  "The clock is ticking down! Pressure mounting!",
-  "Running very low on time here! Every second counts!",
-]
-
-[game_start]
-lines = [
-  "Welcome everyone! The game is about to begin!",
-  "And we're off! Let's see what unfolds today!",
-]
-
-[game_end]
-lines = [
-  "And that's the game! What a battle that was!",
-  "Game over! Thanks for watching, everyone!",
-]
-
-[phase.middlegame]
-lines = [
-  "We're transitioning into the middlegame now. The real battle begins!",
-]
-
-[phase.endgame]
-lines = [
-  "And we're in the endgame! Technique and precision are everything now!",
-]
-
-[sacrifice]
-lines = [
-  "A sacrifice! Bold and aggressive! Let's see if it works!",
-  "Material goes down but the initiative goes up! What a sacrifice!",
-]
-
-[fork]
-lines = [
-  "A fork! Two pieces under attack simultaneously!",
-]
-
-[pin]
-lines = [
-  "Pinned! That piece is completely stuck!",
-]
-"#;
-
+    let toml = include_str!("../../../data/templates/broadcaster_en.toml");
     TemplatePack::from_toml("broadcaster", "en", toml)
         .expect("builtin broadcaster templates should parse")
 }
 
 /// Built-in zen master voice pack templates (English)
 pub fn builtin_zen_en() -> TemplatePack {
-    let toml = r#"
-[blunder]
-lines = [
-  "The pebble has fallen from the mountain path...",
-  "Even the wisest monk stumbles on occasion.",
-  "In every mistake, a lesson awaits the patient mind.",
-]
-
-[brilliant]
-lines = [
-  "Like water finding its way through stone. Perfect.",
-  "The bamboo bends but does not break. Masterful.",
-  "A move of pure enlightenment.",
-]
-
-[mistake]
-lines = [
-  "The path has forked, and not the better way was chosen.",
-  "A moment of clouded judgment. The mist will clear.",
-]
-
-[inaccuracy]
-lines = [
-  "Slightly off the path of harmony.",
-  "The stream flows, but not by the smoothest route.",
-]
-
-[capture]
-lines = [
-  "One piece returns to the void.",
-  "The wheel of fortune turns. A piece departs.",
-]
-
-[check]
-lines = [
-  "The king is disturbed from meditation.",
-  "A ripple in the king's tranquility.",
-]
-
-[checkmate]
-lines = [
-  "The game reaches its natural conclusion. Checkmate.",
-  "All rivers reach the sea. Checkmate.",
-  "The circle is complete. Peace at last.",
-]
-
-[quiet_move]
-lines = [
-  "Stillness. The deepest moves make no sound.",
-  "Like a stone placed in a garden. Simple. Perfect.",
-  "The master waits. Patience is its own reward.",
-]
-
-[time_pressure]
-lines = [
-  "Time, like sand, slips through our fingers.",
-  "The hourglass empties. Act with clarity.",
-]
-
-[game_start]
-lines = [
-  "The board is set. Two minds meet in silence.",
-  "A new journey of sixty-four squares begins.",
-]
-
-[game_end]
-lines = [
-  "The game ends, but the lessons remain.",
-  "As the last piece rests, we reflect on the journey.",
-]
-
-[phase.endgame]
-lines = [
-  "We enter the final meditation. The endgame.",
-  "Few pieces remain. Each carries great weight.",
-]
-
-[sacrifice]
-lines = [
-  "To give is to receive. A sacrifice of deep wisdom.",
-]
-
-[fork]
-lines = [
-  "Two paths diverge. Only one piece can be saved.",
-]
-"#;
-
+    let toml = include_str!("../../../data/templates/zen_en.toml");
     TemplatePack::from_toml("zen", "en", toml).expect("builtin zen templates should parse")
 }
 
@@ -547,8 +296,24 @@ mod tests {
         let pack = builtin_pirate_en();
         assert_eq!(pack.name, "pirate");
         assert_eq!(pack.language, "en");
-        assert!(pack.category_count() > 10);
-        assert!(pack.total_lines() > 30);
+        assert!(pack.category_count() > 15, "pirate should have 15+ categories, got {}", pack.category_count());
+        assert!(pack.total_lines() > 300, "pirate should have 300+ lines, got {}", pack.total_lines());
+    }
+
+    #[test]
+    fn test_load_broadcaster_pack() {
+        let pack = builtin_broadcaster_en();
+        assert_eq!(pack.name, "broadcaster");
+        assert!(pack.category_count() > 15, "broadcaster should have 15+ categories, got {}", pack.category_count());
+        assert!(pack.total_lines() > 400, "broadcaster should have 400+ lines, got {}", pack.total_lines());
+    }
+
+    #[test]
+    fn test_load_zen_pack() {
+        let pack = builtin_zen_en();
+        assert_eq!(pack.name, "zen");
+        assert!(pack.category_count() > 15, "zen should have 15+ categories, got {}", pack.category_count());
+        assert!(pack.total_lines() > 250, "zen should have 250+ lines, got {}", pack.total_lines());
     }
 
     #[test]
@@ -562,15 +327,15 @@ mod tests {
 
     #[test]
     fn test_cooldown_avoids_repeats() {
-        let mut pack = builtin_pirate_en();
+        let mut pack = builtin_broadcaster_en();
         let mut seen = std::collections::HashSet::new();
 
-        // With 4 blunder lines and cooldown of 3, first 4 selections should all be different
-        for _ in 0..4 {
+        // With 50 blunder lines and cooldown of 10, first 10 should all be different
+        for _ in 0..10 {
             let line = pack.select(&CommentaryTrigger::Blunder).unwrap();
             seen.insert(line);
         }
-        assert_eq!(seen.len(), 4);
+        assert_eq!(seen.len(), 10);
     }
 
     #[test]
@@ -609,6 +374,61 @@ mod tests {
         let pack = builtin_pirate_en();
         assert!(pack.has_template(&CommentaryTrigger::Blunder));
         assert!(pack.has_template(&CommentaryTrigger::Checkmate));
+        assert!(pack.has_template(&CommentaryTrigger::Fork));
+        assert!(pack.has_template(&CommentaryTrigger::Pin));
         assert!(!pack.has_template(&CommentaryTrigger::Opening("Unknown".to_string())));
+    }
+
+    #[test]
+    fn test_select_with_context() {
+        let mut pack = builtin_broadcaster_en();
+        let mut ctx = TemplateContext::new();
+        ctx.insert("piece".into(), "knight".into());
+        ctx.insert("from".into(), "g1".into());
+        ctx.insert("to".into(), "f3".into());
+        ctx.insert("move".into(), "Nf3".into());
+        ctx.insert("move_number".into(), "1".into());
+        ctx.insert("player".into(), "White".into());
+        ctx.insert("opponent".into(), "Black".into());
+        ctx.insert("phase".into(), "opening".into());
+
+        let line = pack.select_with_context(&CommentaryTrigger::QuietMove, &ctx);
+        assert!(line.is_some());
+        let text = line.unwrap();
+        // Should not contain any unreplaced {var} patterns
+        assert!(!text.contains("{piece}"), "unreplaced variable in: {text}");
+        assert!(!text.contains("{to}"), "unreplaced variable in: {text}");
+    }
+
+    #[test]
+    fn test_context_filters_templates() {
+        let mut pack = builtin_broadcaster_en();
+        // Empty context: templates with {captured} should be skipped for capture trigger
+        let ctx = TemplateContext::new();
+        // With empty context, only templates with no variables should be eligible
+        let line = pack.select_with_context(&CommentaryTrigger::Capture, &ctx);
+        if let Some(text) = &line {
+            assert!(!text.contains("{"), "unreplaced variable in: {text}");
+        }
+    }
+
+    #[test]
+    fn test_context_with_capture() {
+        let mut pack = builtin_broadcaster_en();
+        let mut ctx = TemplateContext::new();
+        ctx.insert("piece".into(), "bishop".into());
+        ctx.insert("from".into(), "c1".into());
+        ctx.insert("to".into(), "f4".into());
+        ctx.insert("move".into(), "Bxf4".into());
+        ctx.insert("captured".into(), "pawn".into());
+        ctx.insert("player".into(), "White".into());
+        ctx.insert("opponent".into(), "Black".into());
+        ctx.insert("move_number".into(), "5".into());
+        ctx.insert("phase".into(), "opening".into());
+
+        let line = pack.select_with_context(&CommentaryTrigger::Capture, &ctx);
+        assert!(line.is_some());
+        let text = line.unwrap();
+        assert!(!text.contains("{"), "unreplaced variable in: {text}");
     }
 }

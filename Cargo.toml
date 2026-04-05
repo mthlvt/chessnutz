@@ -41,6 +41,9 @@ anyhow = "1"
 # Random (for template selection)
 rand = "0.9"
 
+# Regex (for template variable substitution)
+regex = "1"
+
 # TTS
 pocket-tts = "0.6"
 

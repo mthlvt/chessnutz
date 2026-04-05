@@ -28,16 +28,48 @@ struct ContentView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(action: { showBoardConnection = true }) {
-                        Image(systemName: viewModel.bleManager.isConnected
-                              ? "antenna.radiowaves.left.and.right.circle.fill"
-                              : "antenna.radiowaves.left.and.right.circle")
-                        .foregroundStyle(viewModel.bleManager.isConnected ? .green : .primary)
+                    HStack(spacing: 12) {
+                        // BLE connection
+                        Button(action: { showBoardConnection = true }) {
+                            Image(systemName: viewModel.bleManager.isConnected
+                                  ? "antenna.radiowaves.left.and.right.circle.fill"
+                                  : "antenna.radiowaves.left.and.right.circle")
+                            .foregroundStyle(viewModel.bleManager.isConnected ? .green : .primary)
+                        }
+
+                        // Input mode menu
+                        Menu {
+                            ForEach(GameViewModel.InputMode.allCases, id: \.self) { mode in
+                                Button {
+                                    viewModel.inputMode = mode
+                                } label: {
+                                    Label(mode.rawValue, systemImage: mode.icon)
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: viewModel.inputMode.icon)
+                                Text(viewModel.inputMode.rawValue)
+                                    .font(.subheadline)
+                            }
+                        }
                     }
                 }
+
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: { viewModel.boardFlipped.toggle() }) {
-                        Image(systemName: "arrow.up.arrow.down")
+                    HStack(spacing: 12) {
+                        // Mute toggle
+                        Button(action: { viewModel.toggleMute() }) {
+                            Image(systemName: viewModel.isMuted
+                                  ? "speaker.slash.fill"
+                                  : "speaker.wave.2.fill")
+                            .foregroundStyle(viewModel.isMuted ? .red : .primary)
+                        }
+
+                        // Board flip
+                        Button(action: { viewModel.boardFlipped.toggle() }) {
+                            Image(systemName: "arrow.up.arrow.down")
+                        }
                     }
                 }
             }
@@ -53,14 +85,31 @@ struct ContentView: View {
 struct StatusBar: View {
     @ObservedObject var viewModel: GameViewModel
 
+    private var title: String {
+        viewModel.inputMode.title
+    }
+
+    private var subtitle: String {
+        switch viewModel.inputMode {
+        case .demo:
+            return "The Immortal Game, 1851"
+        case .board:
+            return viewModel.bleManager.connectedBoardName ?? "No board connected"
+        case .lichess:
+            return "Not connected"
+        case .chessCom:
+            return "Not connected"
+        }
+    }
+
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("The Immortal Game (1851)")
+                Text(title)
+                    .font(.subheadline.bold())
+                Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text("Anderssen vs Kieseritzky")
-                    .font(.subheadline.bold())
             }
 
             Spacer()
@@ -80,7 +129,7 @@ struct StatusBar: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 6)
-        .background(Color(.systemGroupedBackground))
+        .background(.ultraThinMaterial)
     }
 }
 
@@ -143,73 +192,94 @@ struct ControlBar: View {
     @ObservedObject var viewModel: GameViewModel
 
     var body: some View {
-        VStack(spacing: 10) {
-            // Input mode + voice pack
-            HStack {
-                // Input mode
-                Picker("Input", selection: $viewModel.inputMode) {
-                    ForEach(GameViewModel.InputMode.allCases, id: \.self) { mode in
-                        Text(mode.rawValue).tag(mode)
-                    }
+        HStack(spacing: 16) {
+            // Playback controls
+            Button(action: {
+                if viewModel.commentaryLines.isEmpty {
+                    viewModel.playImmortalGame()
+                } else {
+                    viewModel.togglePlayback()
                 }
-                .pickerStyle(.segmented)
-                .frame(width: 130)
-
-                Spacer()
-
-                Text("Voice:")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-                Picker("Voice Pack", selection: $viewModel.voicePack) {
-                    Text("Pirate").tag("pirate")
-                    Text("Broadcaster").tag("broadcaster")
-                    Text("Zen Master").tag("zen")
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: viewModel.voicePack) { _, newValue in
-                    viewModel.setVoicePack(newValue)
-                }
+            }) {
+                Image(systemName: viewModel.isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                    .font(.system(size: 36))
             }
 
-            // Playback controls
-            HStack(spacing: 16) {
-                Button(action: {
-                    if viewModel.commentaryLines.isEmpty {
-                        viewModel.playImmortalGame()
-                    } else {
-                        viewModel.togglePlayback()
-                    }
-                }) {
-                    Image(systemName: viewModel.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                        .font(.system(size: 40))
-                }
+            Button(action: { viewModel.reset() }) {
+                Image(systemName: "arrow.counterclockwise.circle")
+                    .font(.system(size: 24))
+                    .foregroundStyle(.secondary)
+            }
 
-                Button(action: { viewModel.reset() }) {
-                    Image(systemName: "arrow.counterclockwise.circle")
-                        .font(.system(size: 28))
-                        .foregroundStyle(.secondary)
-                }
+            Spacer()
 
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text("Speed")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                    Picker("Speed", selection: $viewModel.playbackSpeed) {
-                        Text("Fast").tag(0.5)
-                        Text("Normal").tag(1.5)
-                        Text("Slow").tag(3.0)
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(width: 170)
+            // Voice pack menu
+            Menu {
+                Button { viewModel.setVoicePack("broadcaster") } label: {
+                    Label("Broadcaster", systemImage: "mic.fill")
                 }
+                Button { viewModel.setVoicePack("pirate") } label: {
+                    Label("Pirate", systemImage: "flag.fill")
+                }
+                Button { viewModel.setVoicePack("zen") } label: {
+                    Label("Zen Master", systemImage: "leaf.fill")
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: voicePackIcon)
+                    Text(voicePackLabel)
+                        .font(.subheadline)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(.ultraThinMaterial, in: Capsule())
+            }
+
+            // Speed menu
+            Menu {
+                Button { viewModel.playbackSpeed = 0.5 } label: {
+                    Label("Fast", systemImage: "hare")
+                }
+                Button { viewModel.playbackSpeed = 1.5 } label: {
+                    Label("Normal", systemImage: "figure.walk")
+                }
+                Button { viewModel.playbackSpeed = 3.0 } label: {
+                    Label("Slow", systemImage: "tortoise")
+                }
+            } label: {
+                Image(systemName: speedIcon)
+                    .font(.system(size: 18))
+                    .padding(8)
+                    .background(.ultraThinMaterial, in: Circle())
             }
         }
         .padding(.horizontal)
         .padding(.vertical, 8)
-        .background(Color(.systemGroupedBackground))
+        .background(.ultraThinMaterial)
+    }
+
+    private var voicePackIcon: String {
+        switch viewModel.voicePack {
+        case "pirate": return "flag.fill"
+        case "zen": return "leaf.fill"
+        default: return "mic.fill"
+        }
+    }
+
+    private var voicePackLabel: String {
+        switch viewModel.voicePack {
+        case "pirate": return "Pirate"
+        case "zen": return "Zen"
+        default: return "Broadcaster"
+        }
+    }
+
+    private var speedIcon: String {
+        switch viewModel.playbackSpeed {
+        case 0.5: return "hare"
+        case 3.0: return "tortoise"
+        default: return "figure.walk"
+        }
     }
 }
 

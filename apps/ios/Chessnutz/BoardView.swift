@@ -46,9 +46,20 @@ struct BoardView: View {
                     ForEach(boardState.pieces, id: \.square) { piece in
                         let (file, rank) = squareCoords(Int(piece.square))
                         let (x, y) = displayPosition(file: file, rank: rank, squareSize: squareSize)
+                        let isWhite = piece.color == "white"
 
                         Text(pieceSymbol(piece))
-                            .font(.system(size: squareSize * 0.7))
+                            .font(.system(size: squareSize * 1.2))
+                            .foregroundStyle(isWhite
+                                ? Color(red: 0.95, green: 0.93, blue: 1.00) // white pieces: cool white
+                                : Color(red: 0.10, green: 0.07, blue: 0.15) // black pieces: deep charcoal
+                            )
+                            .shadow(
+                                color: isWhite
+                                    ? Color.black.opacity(0.6)
+                                    : Color.white.opacity(0.3),
+                                radius: 1, x: 0.5, y: 0.5
+                            )
                             .position(x: x, y: y)
                     }
                 }
@@ -78,17 +89,17 @@ struct BoardView: View {
 
         if isLastMoveFrom || isLastMoveTo {
             return isLight
-                ? Color(red: 0.9, green: 0.9, blue: 0.4)   // light highlight
-                : Color(red: 0.75, green: 0.78, blue: 0.25) // dark highlight
+                ? Color(red: 0.82, green: 0.74, blue: 0.95) // light pastel purple highlight
+                : Color(red: 0.65, green: 0.55, blue: 0.82) // dark pastel purple highlight
         }
 
         return isLight
-            ? Color(red: 0.94, green: 0.85, blue: 0.71) // light square
-            : Color(red: 0.71, green: 0.53, blue: 0.39) // dark square
+            ? Color(red: 0.88, green: 0.84, blue: 0.95) // light pastel purple
+            : Color(red: 0.62, green: 0.55, blue: 0.78) // dark pastel purple
     }
 
     private func pieceSymbol(_ piece: BoardPiece) -> String {
-        let isWhite = piece.color == "white"
+        let isWhite = piece.color == "allpiecesplain"
         switch piece.pieceType {
         case "king":   return isWhite ? "♔" : "♚"
         case "queen":  return isWhite ? "♕" : "♛"

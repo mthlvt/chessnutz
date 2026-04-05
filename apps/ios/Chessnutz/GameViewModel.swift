@@ -7,7 +7,7 @@ class GameViewModel: ObservableObject {
     @Published var commentaryLines: [CommentaryDisplayLine] = []
     @Published var isPlaying = false
     @Published var currentMoveNumber: UInt32 = 0
-    @Published var voicePack: String = "pirate"
+    @Published var voicePack: String = "broadcaster"
     @Published var playbackSpeed: Double = 1.5  // seconds between moves
     @Published var gameOver = false
     @Published var boardState: BoardState = BoardState(
@@ -21,19 +21,42 @@ class GameViewModel: ObservableObject {
     let bleManager = BLEManager()
 
     @Published var inputMode: InputMode = .demo
+    @Published var isMuted = false
 
     enum InputMode: String, CaseIterable {
         case demo = "Demo"
         case board = "Board"
+        case lichess = "Lichess"
+        case chessCom = "Chess.com"
+
+        var icon: String {
+            switch self {
+            case .demo: return "play.rectangle"
+            case .board: return "checkerboard.rectangle"
+            case .lichess: return "globe"
+            case .chessCom: return "globe.americas"
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .demo: return "Demo Game"
+            case .board: return "Board Game"
+            case .lichess: return "Lichess"
+            case .chessCom: return "Chess.com"
+            }
+        }
     }
 
     private var engine: ChessnutzEngine
     private var moves: [String] = []
     private var moveIndex = 0
     private var playTimer: Timer?
+    private var hesitationCount = 0
+    private var lastIllegalFrom: UInt8?
 
     init() {
-        engine = ChessnutzEngine(voicePack: "pirate")
+        engine = ChessnutzEngine(voicePack: "broadcaster")
         boardState = engine.getBoard()
 
         // Wire BLE move detection to commentary pipeline
@@ -92,6 +115,14 @@ class GameViewModel: ObservableObject {
         speechEngine.setVoicePack(pack)
     }
 
+    /// Toggle mute for speech and board beeps.
+    func toggleMute() {
+        isMuted.toggle()
+        if isMuted {
+            speechEngine.stop()
+        }
+    }
+
     // MARK: - Private
 
     private func scheduleNextMove() {
@@ -135,9 +166,13 @@ class GameViewModel: ObservableObject {
             commentaryLines.append(line)
 
             // Speak the commentary, then schedule next move
-            speechEngine.speak(result.text) { [weak self] in
-                Task { @MainActor in
-                    self?.scheduleNextMove()
+            if isMuted {
+                scheduleNextMove()
+            } else {
+                speechEngine.speak(result.text) { [weak self] in
+                    Task { @MainActor in
+                        self?.scheduleNextMove()
+                    }
                 }
             }
         } else {
@@ -154,24 +189,26 @@ class GameViewModel: ObservableObject {
     private func handleBleMove(_ move: BleMove) {
         guard inputMode == .board else { return }
 
-        let result = engine.playUciChecked(uci: move.uci)
-
-        if !result.valid {
-            // Invalid move — uh-oh double beep + speak
-            bleManager.beepInvalidMove()
-            let line = CommentaryDisplayLine(
-                id: commentaryLines.count,
-                san: move.uci,
-                trigger: "Invalid",
-                text: "That move isn't legal. Try again!",
-                moveNumber: engine.moveNumber(),
-                isWhite: engine.ply() % 2 == 0
-            )
-            commentaryLines.append(line)
-            speechEngine.speak("That move isn't legal.")
+        // Piece picked up and put back on same square — hesitation, not a move
+        if move.fromSquare == move.toSquare {
+            handleHesitation()
             return
         }
 
+        let result = engine.playUciChecked(uci: move.uci)
+
+        if !result.valid {
+            // Piece returned to where it was before the illegal attempt — just ignore
+            if let illegalFrom = lastIllegalFrom, move.toSquare == illegalFrom {
+                lastIllegalFrom = nil
+                return
+            }
+            lastIllegalFrom = move.fromSquare
+            handleIllegalMove(uci: move.uci)
+            return
+        }
+
+        lastIllegalFrom = nil
         // Valid move
         boardState = engine.getBoard()
         moveList = engine.getMoveList()
@@ -192,22 +229,69 @@ class GameViewModel: ObservableObject {
             commentaryLines.append(line)
 
             // Board beeps based on trigger
-            if commentary.trigger.contains("Checkmate") {
-                bleManager.beepCheckmate()
-            } else if commentary.trigger.contains("Check") {
-                bleManager.beepCheck()
-            } else {
-                bleManager.beepMoveConfirmed()
-            }
+            if !isMuted {
+                if commentary.trigger.contains("Checkmate") {
+                    bleManager.beepCheckmate()
+                } else if commentary.trigger.contains("Check") {
+                    bleManager.beepCheck()
+                } else {
+                    bleManager.beepMoveConfirmed()
+                }
 
-            // Speak the commentary
-            speechEngine.speak(commentary.text)
+                // Speak the commentary
+                speechEngine.speak(commentary.text)
+            }
         } else {
             // Valid move but no commentary
-            bleManager.beepMoveConfirmed()
+            if !isMuted { bleManager.beepMoveConfirmed() }
         }
 
         gameOver = engine.isGameOver()
+    }
+
+    /// Handle a piece picked up and put back — infrequent banter.
+    private func handleHesitation() {
+        hesitationCount += 1
+
+        // Only comment every 4th hesitation to keep it infrequent
+        guard hesitationCount % 2 == 1 else { return }
+
+        guard let text = engine.randomLine(key: "hesitation") else { return }
+
+        let line = CommentaryDisplayLine(
+            id: commentaryLines.count,
+            san: "...",
+            trigger: "Hesitation",
+            text: text,
+            moveNumber: engine.moveNumber(),
+            isWhite: engine.ply() % 2 == 0
+        )
+        commentaryLines.append(line)
+
+        if !isMuted {
+            speechEngine.speak(text)
+        }
+    }
+
+    /// Handle an illegal move with varied commentary.
+    private func handleIllegalMove(uci: String) {
+        if !isMuted { bleManager.beepInvalidMove() }
+
+        let text = engine.randomLine(key: "illegal_move") ?? "That move isn't legal."
+
+        let line = CommentaryDisplayLine(
+            id: commentaryLines.count,
+            san: uci,
+            trigger: "Invalid",
+            text: text,
+            moveNumber: engine.moveNumber(),
+            isWhite: engine.ply() % 2 == 0
+        )
+        commentaryLines.append(line)
+
+        if !isMuted {
+            speechEngine.speak(text)
+        }
     }
 
     /// Parse PGN movetext into individual SAN moves.
@@ -253,6 +337,7 @@ struct CommentaryDisplayLine: Identifiable {
         case "GameEnd": return "flag.checkered"
         case _ where trigger.hasPrefix("Opening"): return "book.fill"
         case _ where trigger.hasPrefix("PhaseShift"): return "arrow.triangle.2.circlepath"
+        case "Hesitation": return "hand.raised"
         case "Invalid": return "xmark.octagon.fill"
         default: return "circle.fill"
         }

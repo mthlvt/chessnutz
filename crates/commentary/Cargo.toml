@@ -7,10 +7,12 @@ license.workspace = true
 
 [dependencies]
 chessnutz-core = { path = "../core" }
+shakmaty.workspace = true
 chessnutz-engine = { path = "../engine" }
 chessnutz-opening-book = { path = "../opening-book" }
 serde.workspace = true
 toml.workspace = true
 rand.workspace = true
+regex.workspace = true
 tracing.workspace = true
 thiserror.workspace = true
